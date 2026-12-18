@@ -80,7 +80,7 @@ export default async function HomePage() {
             <p className="mt-1 text-sm text-muted">Sign up to get personalized recommendations, track what you watch, and connect with other film lovers.</p>
           </div>
           <div className="flex shrink-0 gap-3">
-            <Link href="/signup" className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-black hover:bg-accent-bright">
+            <Link href="/signup" className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-bright">
               <Sparkles className="mr-1.5 inline h-4 w-4" /> Get Recommendations
             </Link>
             <Link href="/discover" className="rounded-lg border border-surface-border px-5 py-2.5 text-sm font-semibold text-white hover:bg-surface">
@@ -132,7 +132,7 @@ export default async function HomePage() {
                 title="No friend activity yet"
                 description="Follow other CineLog members to see what they're watching, rating, and reviewing."
                 action={
-                  <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black hover:bg-accent-bright">
+                  <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-bright">
                     Find people to follow
                   </Link>
                 }

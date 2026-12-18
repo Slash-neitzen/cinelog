@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, OAuthButtons } from "@/components/auth/auth-shell";
+import { PhoneSignIn } from "@/components/auth/phone-sign-in";
+import { startGoogleSignIn } from "@/lib/auth/client-auth";
 import { signupSchema } from "@/lib/validation";
 import { slugifyUsername } from "@/lib/utils/format";
 
@@ -18,6 +20,7 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
+  const [mode, setMode] = useState<"email" | "phone">("email");
   const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent) {
@@ -77,16 +80,13 @@ export default function SignupPage() {
     }
   }
 
-  async function oauth(provider: "google" | "github") {
+  async function google() {
     setError(null);
     try {
-      const { error: oauthError } = await createClient().auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: `${window.location.origin}/auth/callback?redirectTo=/onboarding` },
-      });
-      if (oauthError) throw oauthError;
+      const message = await startGoogleSignIn(createClient(), "/onboarding");
+      if (message) setError(message);
     } catch {
-      setError(`${provider === "google" ? "Google" : "GitHub"} sign-up isn't available right now.`);
+      setError("Google sign-up isn't available right now. Please try again.");
     }
   }
 
@@ -97,15 +97,19 @@ export default function SignupPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-accent hover:text-accent-bright">
+          <Link href="/login" className="font-medium text-accent-bright hover:text-white">
             Log in
           </Link>
         </>
       }
     >
+      {mode === "phone" ? (
+        <PhoneSignIn redirectTo="/onboarding" onUseEmail={() => setMode("email")} />
+      ) : (
+      <>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
-        {info && <p className="rounded-lg bg-accent-muted px-3 py-2 text-sm text-accent-bright">{info}</p>}
+        {info && <p role="status" className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">{info}</p>}
         <div>
           <label htmlFor="signup-full-name" className="mb-1.5 block text-sm font-medium text-white">Full name</label>
           <input
@@ -175,13 +179,15 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-black transition hover:bg-accent-bright disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-60"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           Sign up
         </button>
       </form>
-      <OAuthButtons onGoogle={() => oauth("google")} onGithub={() => oauth("github")} />
+      <OAuthButtons onGoogle={google} onPhone={() => { setError(null); setMode("phone"); }} />
+      </>
+      )}
     </AuthShell>
   );
 }

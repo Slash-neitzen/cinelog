@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clapperboard, Compass, Home, ListVideo, Sparkles, Activity, UserRound, Bookmark } from "lucide-react";
+import { Compass, Home, ListVideo, Sparkles, Activity, UserRound, Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { BrandLogo } from "@/components/brand/brand-logo";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
@@ -19,9 +20,8 @@ export function Sidebar({ username }: { username: string | null }) {
 
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-surface-border bg-surface/60 px-4 py-6 lg:flex">
-      <Link href="/" className="mb-8 flex items-center gap-2 px-2">
-        <Clapperboard className="h-6 w-6 text-accent" />
-        <span className="text-lg font-bold tracking-tight text-white">CineLog</span>
+      <Link href="/" aria-label="CineLog home" className="mb-8 flex items-center px-2">
+        <BrandLogo />
       </Link>
       <nav className="flex flex-1 flex-col gap-1">
         {NAV_ITEMS.map((item) => {

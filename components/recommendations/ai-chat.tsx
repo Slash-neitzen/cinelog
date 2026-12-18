@@ -64,7 +64,7 @@ export function AIChat({ isAuthenticated }: { isAuthenticated: boolean }) {
   if (!isAuthenticated) {
     return (
       <div className="rounded-2xl border border-surface-border bg-surface-card/60 p-8 text-center">
-        <Sparkles className="mx-auto h-8 w-8 text-accent" />
+        <Sparkles className="mx-auto h-8 w-8 text-accent-bright" />
         <h3 className="mt-3 font-semibold text-white">Log in to chat with the movie assistant</h3>
         <p className="mt-1 text-sm text-muted">Get conversational, personalized picks grounded in real TMDB data.</p>
       </div>
@@ -76,7 +76,7 @@ export function AIChat({ isAuthenticated }: { isAuthenticated: boolean }) {
       <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.map((m) => (
           <div key={m.id} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-            <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${m.role === "user" ? "bg-accent text-black" : "bg-surface text-white"}`}>
+            <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${m.role === "user" ? "bg-accent text-white" : "bg-surface text-white"}`}>
               <p>{m.text}</p>
               {m.unverified && m.unverified.length > 0 && (
                 <p className="mt-1 text-xs opacity-70">Couldn&apos;t verify: {m.unverified.join(", ")}</p>
@@ -126,7 +126,7 @@ export function AIChat({ isAuthenticated }: { isAuthenticated: boolean }) {
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-black transition hover:bg-accent-bright disabled:opacity-50"
+          className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent-bright disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
         </button>

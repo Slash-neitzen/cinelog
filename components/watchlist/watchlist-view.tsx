@@ -97,7 +97,7 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
           title="Your watchlist is empty"
           description="Browse movies and tap the bookmark icon to save them here."
           action={
-            <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-black hover:bg-accent-bright">
+            <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-bright">
               Discover movies
             </Link>
           }
@@ -113,7 +113,7 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
                     {poster && <Image src={poster} alt={entry.title} fill className="object-cover" sizes="18vw" />}
                     {entry.watched && (
                       <div className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-accent">
-                        <Check className="h-3.5 w-3.5 text-black" />
+                        <Check className="h-3.5 w-3.5 text-white" />
                       </div>
                     )}
                   </div>

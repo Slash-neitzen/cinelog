@@ -18,11 +18,11 @@ export function ActivityCard({ event }: { event: ActivityEvent }) {
       <UserAvatar src={event.user.avatar_url} name={event.user.full_name || event.user.username} size="sm" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-white">
-          <Link href={`/profile/${event.user.username}`} className="font-semibold hover:text-accent">
+          <Link href={`/profile/${event.user.username}`} className="font-semibold hover:text-accent-bright">
             {event.user.full_name || event.user.username}
           </Link>{" "}
           <span className="text-muted">{VERBS[event.type]}</span>{" "}
-          <Link href={`/movie/${event.movie.id}`} className="font-semibold hover:text-accent">
+          <Link href={`/movie/${event.movie.id}`} className="font-semibold hover:text-accent-bright">
             {event.movie.title}
           </Link>
         </p>

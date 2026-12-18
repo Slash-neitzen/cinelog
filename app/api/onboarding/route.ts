@@ -16,7 +16,16 @@ export async function POST(request: NextRequest) {
     const json = await request.json();
     const parsed = onboardingSchema.safeParse(json);
     if (!parsed.success) return zodError(parsed.error);
-    const { genreIds, favoriteMovieIds } = parsed.data;
+    const { genreIds, favoriteMovieIds, username, fullName } = parsed.data;
+
+    if (username !== undefined || fullName !== undefined) {
+      const updates: Record<string, string> = {};
+      if (username !== undefined) updates.username = username;
+      if (fullName !== undefined) updates.full_name = fullName;
+      const { error } = await supabase.from("profiles").update(updates).eq("id", user.id);
+      if (error?.code === "23505") return NextResponse.json({ error: "That username is already taken." }, { status: 409 });
+      if (error) throw error;
+    }
 
     const allGenres = await getGenres().catch(() => []);
     const genreNameById = new Map<number, string>(allGenres.map((g) => [g.id, g.name]));

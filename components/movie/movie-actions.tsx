@@ -97,7 +97,7 @@ export function MovieActions({
           aria-label="Share"
           className="inline-flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-surface-border"
         >
-          {copied ? <Check className="h-4 w-4 text-accent" /> : <Share2 className="h-4 w-4" />}
+          {copied ? <Check className="h-4 w-4 text-accent-bright" /> : <Share2 className="h-4 w-4" />}
         </button>
       </div>
       <LogMovieModal open={modalOpen} onClose={() => setModalOpen(false)} movieId={movieId} movieTitle={movieTitle} />

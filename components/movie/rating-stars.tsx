@@ -55,7 +55,7 @@ export function RatingStars({ value, onChange, size = "md", readOnly = false }: 
         <Star className={cn(starClass, "text-surface-border")} aria-hidden />
         {(filled || halfFilled) && (
           <span className={cn("absolute inset-0 overflow-hidden", interactive && "p-0.5")} style={{ width: filled ? "100%" : "50%" }}>
-            <Star className={cn(starClass, "fill-accent text-accent")} aria-hidden />
+            <Star className={cn(starClass, "fill-accent text-accent-bright")} aria-hidden />
           </span>
         )}
       </span>

@@ -138,7 +138,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
                           {posterUrl(m.poster_path) && <Image src={posterUrl(m.poster_path)!} alt="" fill sizes="(min-width: 768px) 120px, 30vw" className="object-cover" />}
                           {added && (
                             <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                              <Check className="h-6 w-6 text-accent" />
+                              <Check className="h-6 w-6 text-accent-bright" />
                             </div>
                           )}
                         </div>
@@ -153,7 +153,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
           ) : (
             <button
               onClick={() => setShowSearch(true)}
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-black hover:bg-accent-bright"
+              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-bright"
             >
               + Add Movies
             </button>

@@ -24,7 +24,7 @@ export function MovieHero({ movie }: { movie: TMDBMovieSummary }) {
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href={`/movie/${movie.id}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-accent-bright"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright"
           >
             <Play className="h-4 w-4 fill-current" /> View Details
           </Link>

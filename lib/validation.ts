@@ -61,6 +61,9 @@ export const watchlistItemSchema = z.object({
 });
 
 export const onboardingSchema = z.object({
+  // Google and phone sign-ups get a generated username; they can change it here.
+  username: usernameSchema.optional(),
+  fullName: z.string().trim().max(80).optional(),
   genreIds: z.array(z.number().int()).min(1).max(10),
   favoriteMovieIds: z.array(z.number().int()).max(6).optional().default([]),
 });

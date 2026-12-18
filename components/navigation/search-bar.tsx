@@ -182,7 +182,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
             <Link
               href={`/discover?q=${encodeURIComponent(query.trim())}`}
               onClick={() => setOpen(false)}
-              className="mt-1 block rounded-lg border-t border-surface-border px-3 py-2.5 text-center text-sm font-medium text-accent hover:bg-surface"
+              className="mt-1 block rounded-lg border-t border-surface-border px-3 py-2.5 text-center text-sm font-medium text-accent-bright hover:bg-surface"
             >
               See all results for “{query.trim()}”
             </Link>

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import { posterUrl } from "@/lib/tmdb/images";
 import { cn } from "@/lib/utils/cn";
 import { useToast } from "@/components/ui/toast";
@@ -16,8 +17,45 @@ export default function OnboardingPage() {
   const [movieResults, setMovieResults] = useState<TMDBMovieSummary[]>([]);
   const [selectedMovies, setSelectedMovies] = useState<TMDBMovieSummary[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
+  const [originalUsername, setOriginalUsername] = useState("");
+  const [usernameStatus, setUsernameStatus] = useState<{ state: "idle" | "checking" | "ok" | "bad"; message?: string }>({ state: "idle" });
   const { toast } = useToast();
   const router = useRouter();
+
+  // Pre-fill name and username (Google and phone sign-ups get a generated one).
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      const { data } = await supabase.from("profiles").select("username, full_name").eq("id", user.id).maybeSingle();
+      if (!data) return;
+      setUsername(data.username);
+      setOriginalUsername(data.username);
+      setFullName(data.full_name ?? "");
+    });
+  }, []);
+
+  useEffect(() => {
+    const u = username.trim();
+    if (!u || u === originalUsername) {
+      setUsernameStatus({ state: "idle" });
+      return;
+    }
+    setUsernameStatus({ state: "checking" });
+    const controller = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/auth/check-username?username=${encodeURIComponent(u)}`, { signal: controller.signal })
+        .then((r) => r.json())
+        .then((d) => setUsernameStatus(d.available ? { state: "ok" } : { state: "bad", message: d.reason ?? "That username is already taken." }))
+        .catch(() => {});
+    }, 350);
+    return () => {
+      clearTimeout(t);
+      controller.abort();
+    };
+  }, [username, originalUsername]);
 
   useEffect(() => {
     fetch("/api/genres")
@@ -54,8 +92,18 @@ export default function OnboardingPage() {
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ genreIds: selectedGenres, favoriteMovieIds: selectedMovies.map((m) => m.id) }),
+        body: JSON.stringify({
+          genreIds: selectedGenres,
+          favoriteMovieIds: selectedMovies.map((m) => m.id),
+          ...(originalUsername ? { username: username.trim(), fullName: fullName.trim() } : {}),
+        }),
       });
+      if (res.status === 409) {
+        setUsernameStatus({ state: "bad", message: "That username is already taken." });
+        toast("That username is already taken. Please pick another.", "error");
+        setSubmitting(false);
+        return;
+      }
       if (!res.ok) throw new Error();
       router.push("/");
       router.refresh();
@@ -69,6 +117,50 @@ export default function OnboardingPage() {
     <div className="mx-auto max-w-2xl">
       <h1 className="text-2xl font-bold text-white">Tell us what you love</h1>
       <p className="mt-1 text-sm text-muted">This powers your personalized recommendations from day one.</p>
+
+      {originalUsername && (
+        <section className="mt-8 grid gap-4 sm:grid-cols-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">About you</h2>
+          <div>
+            <label htmlFor="onboarding-name" className="mb-1.5 block text-sm font-medium text-white">Your name</label>
+            <input
+              id="onboarding-name"
+              autoComplete="name"
+              value={fullName}
+              maxLength={80}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Alex Rivera"
+              className="w-full rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+            />
+          </div>
+          <div>
+            <label htmlFor="onboarding-username" className="mb-1.5 block text-sm font-medium text-white">Username</label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">@</span>
+              <input
+                id="onboarding-username"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={username}
+                maxLength={30}
+                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+                aria-invalid={usernameStatus.state === "bad"}
+                aria-describedby="onboarding-username-status"
+                className="w-full rounded-lg border border-surface-border bg-surface-card py-2.5 pl-7 pr-9 text-sm text-white outline-none focus:border-accent"
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                {usernameStatus.state === "checking" && <Loader2 className="h-4 w-4 animate-spin text-muted" />}
+                {usernameStatus.state === "ok" && <Check className="h-4 w-4 text-emerald-400" />}
+                {usernameStatus.state === "bad" && <X className="h-4 w-4 text-accent-bright" />}
+              </span>
+            </div>
+            <p id="onboarding-username-status" className={cn("mt-1 text-xs", usernameStatus.state === "bad" ? "text-accent-bright" : "text-muted")}>
+              {usernameStatus.state === "bad" ? usernameStatus.message : "Letters, numbers and underscores. You can't change this later."}
+            </p>
+          </div>
+        </section>
+      )}
 
       <section className="mt-8">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Pick your favorite genres</h2>
@@ -127,12 +219,13 @@ export default function OnboardingPage() {
 
       <button
         onClick={finish}
-        disabled={submitting || selectedGenres.length === 0}
-        className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-black transition hover:bg-accent-bright disabled:opacity-50"
+        disabled={submitting || selectedGenres.length === 0 || usernameStatus.state === "bad" || usernameStatus.state === "checking" || (!!originalUsername && username.trim().length < 3)}
+        className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-50"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         Start exploring CineLog
       </button>
+      {selectedGenres.length === 0 && <p className="mt-2 text-center text-xs text-muted">Pick at least one genre to continue.</p>}
     </div>
   );
 }

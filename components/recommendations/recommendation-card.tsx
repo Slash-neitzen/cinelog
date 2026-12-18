@@ -52,7 +52,7 @@ export function RecommendationCard({
         </div>
         {explanation && (
           <p className="mt-2 flex items-start gap-1.5 text-xs text-muted">
-            <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-accent" />
+            <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-accent-bright" />
             <span>{explanation}</span>
           </p>
         )}

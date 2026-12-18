@@ -117,7 +117,7 @@ export function MoodSelector({ isAuthenticated }: { isAuthenticated: boolean }) 
       <button
         onClick={getRecommendations}
         disabled={!mood || loading}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-black transition hover:bg-accent-bright disabled:opacity-50 sm:w-auto sm:px-8"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-50 sm:w-auto sm:px-8"
       >
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}
         Get Recommendations

@@ -38,7 +38,7 @@ export function WhereToWatch({ region }: { region: TMDBWatchProviderRegion | und
       <ProviderRow label="Rent" providers={region.rent} />
       <ProviderRow label="Buy" providers={region.buy} />
       {region.link && (
-        <a href={region.link} target="_blank" rel="noreferrer" className="text-xs text-accent hover:text-accent-bright">
+        <a href={region.link} target="_blank" rel="noreferrer" className="text-xs text-accent-bright hover:text-white">
           View all options on TMDB &rarr;
         </a>
       )}

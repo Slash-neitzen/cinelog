@@ -42,7 +42,8 @@ Open `.env.local` and fill in the values. Every variable is described in
 ### 3. Set up the database
 
 1. In your Supabase dashboard, open **SQL Editor**.
-2. Paste the contents of `supabase/migrations/0001_init.sql` and click **Run**.
+2. Paste the contents of `supabase/migrations/0001_init.sql` and click **Run**,
+   then do the same with `supabase/migrations/0002_auth_providers.sql`.
 3. Under **Authentication -> URL Configuration**, set the Site URL to
    `http://localhost:3000` and add `http://localhost:3000/auth/callback` as a
    redirect URL.
@@ -85,7 +86,7 @@ that still needs keys.
 
 - **Frontend:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Framer Motion, Lucide icons
 - **Backend:** Next.js Route Handlers + Server Components/Actions
-- **Database & Auth:** Supabase (PostgreSQL, Row Level Security, Auth with email/password + Google/GitHub OAuth)
+- **Database & Auth:** Supabase (PostgreSQL, Row Level Security, Auth with email/password, Google and phone-number SMS codes)
 - **Movie data:** TMDB API (server-side only -- keys never reach the client)
 - **AI:** Pluggable provider layer (`lib/ai/`) supporting Anthropic, OpenAI, or a rule-based fallback that works with zero AI keys configured
 - **Deployment target:** Vercel (web) + Supabase (Postgres/Auth)
@@ -94,7 +95,7 @@ that still needs keys.
 
 Every item in the original spec is implemented against real data sources:
 
-- Full auth flow: signup, login, logout, forgot/reset password, Google + GitHub OAuth, genre/favorite-movie onboarding
+- Full auth flow: signup, login, logout, forgot/reset password, Google sign-in, phone-number sign-in, username + genre/favorite-movie onboarding
 - Home feed: trending, popular, top rated, now playing, "because you watched X", "recommended for you", hidden gems, friend activity -- all live TMDB + Supabase queries
 - Discover: movies/TV/people tabs, genre/year/language/rating/runtime/sort filters, "Load more" pagination
 - Movie details: overview, cast & crew, reviews, similar movies (TMDB), AI recommendations, where to watch (TMDB/JustWatch watch-provider data, with an honest "unavailable" state when there's no data)
@@ -217,14 +218,41 @@ Copy `.env.example` to `.env.local` and fill in:
 ## Setting up Supabase
 
 1. Create a project at https://supabase.com
-2. In the SQL Editor, paste and run `supabase/migrations/0001_init.sql`
+2. In the SQL Editor, paste and run `supabase/migrations/0001_init.sql`,
+   then `supabase/migrations/0002_auth_providers.sql`
 3. In Authentication -> URL Configuration, set your site URL and add
    `http://localhost:3000/auth/callback` (and your production URL's
    equivalent) as a redirect URL
-4. In Authentication -> Providers, enable Google and/or GitHub if you want
-   those login buttons to work (each needs its own OAuth app credentials
-   from Google Cloud Console / GitHub Developer Settings)
+4. Optional sign-in methods (see below): **Google** and **phone number**.
+   Until they are switched on, their buttons explain that they aren't set up yet.
 5. Copy the project URL and keys from Settings -> API into your `.env.local`
+
+### Google sign-in
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project,
+   then **APIs & Services -> OAuth consent screen** (External; app name CineLog;
+   add your logo and support email).
+2. **Credentials -> Create credentials -> OAuth client ID -> Web application**.
+   Under *Authorized redirect URIs* add
+   `https://<your-project-ref>.supabase.co/auth/v1/callback`.
+3. In Supabase, **Authentication -> Providers -> Google**: turn it on and paste the
+   Client ID and Client secret.
+
+### Phone-number sign-in (SMS codes)
+
+Supabase sends the 6-digit codes through an SMS provider you connect (Twilio,
+MessageBird, Vonage or Textlocal). SMS costs money per message; Twilio has a
+free trial that can text verified numbers only.
+
+1. Create an account with the provider and get its credentials (for Twilio:
+   Account SID, Auth Token and a Messaging Service SID).
+2. In Supabase, **Authentication -> Providers -> Phone**: turn it on, choose the
+   provider and paste the credentials.
+3. For testing without sending texts, add *test phone numbers* with fixed codes
+   on the same page.
+
+Phone sign-in creates the account on first use. New Google and phone users pick
+their username and name during onboarding.
 
 ## Deploying to Vercel
 

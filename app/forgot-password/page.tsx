@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
       title="Reset your password"
       subtitle="We'll email you a link to get back into your account."
       footer={
-        <Link href="/login" className="font-medium text-accent hover:text-accent-bright">
+        <Link href="/login" className="font-medium text-accent-bright hover:text-white">
           Back to log in
         </Link>
       }
@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-black transition hover:bg-accent-bright disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             Send reset link

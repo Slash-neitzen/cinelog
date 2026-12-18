@@ -33,7 +33,7 @@ export function MovieCarousel({
         <h2 className="text-lg font-semibold text-white sm:text-xl">{title}</h2>
         <div className="flex items-center gap-2">
           {seeAllHref && (
-            <Link href={seeAllHref} className="text-sm font-medium text-accent hover:text-accent-bright">
+            <Link href={seeAllHref} className="text-sm font-medium text-accent-bright hover:text-white">
               See all
             </Link>
           )}

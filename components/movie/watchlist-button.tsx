@@ -70,7 +70,7 @@ export function WatchlistButton({
         {isPending ? (
           <Loader2 className="h-4 w-4 animate-spin text-white" />
         ) : inWatchlist ? (
-          <BookmarkCheck className="h-4 w-4 text-accent" />
+          <BookmarkCheck className="h-4 w-4 text-accent-bright" />
         ) : (
           <Bookmark className="h-4 w-4 text-white" />
         )}
@@ -84,7 +84,7 @@ export function WatchlistButton({
       disabled={isPending}
       className={cn(
         "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition",
-        inWatchlist ? "bg-surface-card text-white hover:bg-surface-border" : "bg-accent text-black hover:bg-accent-bright",
+        inWatchlist ? "bg-surface-card text-white hover:bg-surface-border" : "bg-accent text-white hover:bg-accent-bright",
         className
       )}
     >

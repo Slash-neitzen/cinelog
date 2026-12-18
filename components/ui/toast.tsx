@@ -31,7 +31,7 @@ const ICONS: Record<ToastVariant, React.ElementType> = {
 };
 
 const COLORS: Record<ToastVariant, string> = {
-  success: "border-accent/40 text-accent",
+  success: "border-accent/40 text-accent-bright",
   error: "border-red-500/40 text-red-400",
   info: "border-surface-border text-white",
 };

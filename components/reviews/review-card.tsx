@@ -102,7 +102,7 @@ export function ReviewCard({ review, isAuthenticated }: { review: ReviewData; is
         <UserAvatar src={review.profiles?.avatar_url} name={name} size="sm" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/profile/${review.profiles?.username}`} className="text-sm font-semibold text-white hover:text-accent">
+            <Link href={`/profile/${review.profiles?.username}`} className="text-sm font-semibold text-white hover:text-accent-bright">
               {name}
             </Link>
             {review.rating && (
@@ -144,7 +144,7 @@ export function ReviewCard({ review, isAuthenticated }: { review: ReviewData; is
                   <button
                     type="submit"
                     disabled={posting}
-                    className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-black hover:bg-accent-bright disabled:opacity-60"
+                    className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-bright disabled:opacity-60"
                   >
                     Post
                   </button>

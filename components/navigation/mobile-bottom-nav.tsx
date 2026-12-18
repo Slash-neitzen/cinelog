@@ -23,8 +23,8 @@ export function MobileBottomNav({ username }: { username: string | null }) {
         const Icon = item.icon;
         return (
           <Link key={item.label} href={item.href} className="flex flex-1 flex-col items-center justify-center gap-1 px-1">
-            <Icon className={cn("h-5 w-5", active ? "text-accent" : "text-muted")} />
-            <span className={cn("text-[10px]", active ? "text-accent" : "text-muted")}>{item.label}</span>
+            <Icon className={cn("h-5 w-5", active ? "text-accent-bright" : "text-muted")} />
+            <span className={cn("text-[10px]", active ? "text-accent-bright" : "text-muted")}>{item.label}</span>
           </Link>
         );
       })}

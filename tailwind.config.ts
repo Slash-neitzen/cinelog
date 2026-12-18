@@ -16,12 +16,15 @@ const config: Config = {
           card: "#161a20",
           border: "#232830",
         },
+        // CineLog red, taken from the logo. DEFAULT carries white text (5:1);
+        // use "bright" for red text on the dark background.
         accent: {
-          DEFAULT: "#22c98d",
-          dim: "#1a9a6c",
-          bright: "#3ee6a8",
-          muted: "#123a2c",
+          DEFAULT: "#e8323c",
+          dim: "#b5222b",
+          bright: "#ff4b55",
+          muted: "#3b1216",
         },
+        brand: "#ff3b45",
         muted: {
           DEFAULT: "#8b94a3",
           foreground: "#5c6472",
@@ -38,7 +41,7 @@ const config: Config = {
       },
       boxShadow: {
         card: "0 4px 24px -8px rgba(0,0,0,0.5)",
-        glow: "0 0 0 1px rgba(34,201,141,0.4), 0 0 24px -4px rgba(34,201,141,0.35)",
+        glow: "0 0 0 1px rgba(232,50,60,0.45), 0 0 24px -4px rgba(232,50,60,0.35)",
       },
       borderRadius: {
         xl: "0.875rem",
