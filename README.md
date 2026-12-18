@@ -7,6 +7,80 @@ recommendations, built on Next.js (App Router), Supabase (Postgres + Auth),
 and the TMDB API. No mock data, no stub buttons -- every feature reads and
 writes real data.
 
+## Quick start
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org) **18.17 or newer** (20 LTS recommended) and npm
+- A free [Supabase](https://supabase.com) project
+- A free [TMDB](https://www.themoviedb.org/signup) API key
+- Optional: an Anthropic or OpenAI API key for the conversational AI assistant
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/Slash-neitzen/cinelog.git
+cd cinelog
+npm install
+```
+
+### 2. Create your environment file
+
+```bash
+# macOS / Linux / Git Bash
+cp .env.example .env.local
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env.local
+```
+
+Open `.env.local` and fill in the values. Every variable is described in
+[Environment variables](#environment-variables) below.
+
+### 3. Set up the database
+
+1. In your Supabase dashboard, open **SQL Editor**.
+2. Paste the contents of `supabase/migrations/0001_init.sql` and click **Run**.
+3. Under **Authentication -> URL Configuration**, set the Site URL to
+   `http://localhost:3000` and add `http://localhost:3000/auth/callback` as a
+   redirect URL.
+
+See [Setting up Supabase](#setting-up-supabase) for OAuth providers and
+production URLs.
+
+### 4. Run it
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000 and sign up. If any required key is missing, the
+app shows a "not configured yet" notice naming the service (TMDB, Supabase)
+that still needs keys.
+
+### Useful scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server on port 3000 |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check without emitting |
+
+### Troubleshooting
+
+- **"not configured yet" notice:** check that `.env.local` exists in the
+  project root, then restart `npm run dev`. Env files are only read at startup.
+- **Login redirects fail or loop:** make sure the callback URL in Supabase
+  matches the URL you're browsing exactly, including the port.
+- **Database errors on signup:** the migration probably didn't run. Re-run
+  `0001_init.sql` in the SQL Editor and check it finishes without errors.
+- **No movies load:** check `TMDB_API_KEY` / `TMDB_ACCESS_TOKEN`. The v4
+  token is the long one that starts with `eyJ`.
+
 ## Tech stack
 
 - **Frontend:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Framer Motion, Lucide icons
@@ -152,48 +226,16 @@ Copy `.env.example` to `.env.local` and fill in:
    from Google Cloud Console / GitHub Developer Settings)
 5. Copy the project URL and keys from Settings -> API into your `.env.local`
 
-## Running locally
+## Deploying to Vercel
 
-```bash
-npm install
-cp .env.example .env.local   # then fill in the values above
-npm run dev
-```
-
-Visit http://localhost:3000. Until TMDB/Supabase keys are set, the app
-renders a clear "not configured yet" notice instead of crashing or showing
-fake data.
-
-## Build & lint
-
-```bash
-npm run lint
-npm run build
-```
-
-Both are verified clean in this repository (zero errors/warnings).
-
-## Deployment status
-
-This environment has no Vercel or Supabase account credentials, so live
-deployment could not be completed from here. The app is fully deploy-ready:
-`npm install`, `npm run lint`, and `npm run build` all succeed with zero
-errors, and the code contains no hardcoded secrets.
-
-**To deploy yourself:**
-
-1. Push this repo to GitHub (or your git host of choice)
+1. Fork or push this repo to your own GitHub account
 2. Create a Supabase project and run the migration (see above)
 3. Get a TMDB API key (see above)
-4. Import the repo in Vercel, add the environment variables from
-   `.env.example` in the Vercel project settings, and deploy
-5. In Supabase Auth settings, add your Vercel production URL and
-   `https://<your-domain>/auth/callback` as allowed redirect URLs
-
-**Credentials still needed from you:** a Supabase project (URL + anon key +
-service role key), a TMDB API key, and optionally an Anthropic or OpenAI key
-for the richer conversational assistant. A Vercel account is needed for the
-live URL.
+4. Import the repo in [Vercel](https://vercel.com/new), add the environment
+   variables from `.env.example` in the project settings (set
+   `NEXT_PUBLIC_SITE_URL` to your production URL), and deploy
+5. In Supabase **Authentication -> URL Configuration**, add your production
+   URL and `https://<your-domain>/auth/callback` as allowed redirect URLs
 
 ## Development-only test accounts
 
