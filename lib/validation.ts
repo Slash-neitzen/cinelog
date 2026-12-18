@@ -1,0 +1,86 @@
+import { z } from "zod";
+
+export const usernameSchema = z
+  .string()
+  .min(3, "At least 3 characters")
+  .max(30, "At most 30 characters")
+  .regex(/^[a-z0-9_]+$/, "Lowercase letters, numbers, and underscores only");
+
+export const signupSchema = z.object({
+  fullName: z.string().min(1, "Required").max(80),
+  username: usernameSchema,
+  email: z.string().email("Invalid email"),
+  password: z.string().min(8, "At least 8 characters"),
+});
+
+export const loginSchema = z.object({
+  email: z.string().email("Invalid email"),
+  password: z.string().min(1, "Required"),
+});
+
+export const ratingSchema = z.object({
+  movieId: z.number().int().positive(),
+  rating: z.number().min(0.5).max(5).refine((v) => Number.isInteger(v * 2), "Must be in 0.5 steps"),
+});
+
+export const logMovieSchema = z.object({
+  movieId: z.number().int().positive(),
+  watchedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  rating: z.number().min(0.5).max(5).nullable().optional(),
+  reviewText: z.string().max(8000).nullable().optional(),
+  isRewatch: z.boolean().optional().default(false),
+  postAsReview: z.boolean().optional().default(false),
+});
+
+export const reviewSchema = z.object({
+  movieId: z.number().int().positive(),
+  rating: z.number().min(0.5).max(5).nullable().optional(),
+  body: z.string().min(1).max(8000),
+});
+
+export const commentSchema = z.object({
+  reviewId: z.string().uuid(),
+  body: z.string().min(1).max(2000),
+});
+
+export const listCreateSchema = z.object({
+  name: z.string().min(1).max(120),
+  description: z.string().max(2000).optional().default(""),
+  visibility: z.enum(["public", "private"]).default("public"),
+  coverImageUrl: z.string().url().nullable().optional(),
+});
+
+export const listItemSchema = z.object({
+  listId: z.string().uuid(),
+  movieId: z.number().int().positive(),
+  note: z.string().max(500).nullable().optional(),
+});
+
+export const watchlistItemSchema = z.object({
+  movieId: z.number().int().positive(),
+});
+
+export const onboardingSchema = z.object({
+  genreIds: z.array(z.number().int()).min(1).max(10),
+  favoriteMovieIds: z.array(z.number().int()).max(6).optional().default([]),
+});
+
+export const moodRecommendationSchema = z.object({
+  mood: z.string().min(1),
+  genre: z.string().nullable().optional(),
+  maxRuntime: z.number().int().positive().nullable().optional(),
+  language: z.string().nullable().optional(),
+  yearFrom: z.number().int().nullable().optional(),
+  yearTo: z.number().int().nullable().optional(),
+  watchProviderIds: z.array(z.number().int()).nullable().optional(),
+});
+
+export const aiAssistantSchema = z.object({
+  message: z.string().min(1).max(500),
+});
+
+export const profileUpdateSchema = z.object({
+  fullName: z.string().max(80).optional(),
+  bio: z.string().max(500).optional(),
+  avatarUrl: z.string().url().nullable().optional(),
+});

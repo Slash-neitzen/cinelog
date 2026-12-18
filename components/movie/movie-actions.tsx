@@ -1,0 +1,100 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Share2, Clapperboard, Check } from "lucide-react";
+import { WatchlistButton } from "./watchlist-button";
+import { RatingStars } from "./rating-stars";
+import { LogMovieModal } from "./log-movie-modal";
+import { useToast } from "@/components/ui/toast";
+
+export function MovieActions({
+  movieId,
+  movieTitle,
+  movieSummary,
+  isAuthenticated,
+  initialInWatchlist,
+  initialRating,
+}: {
+  movieId: number;
+  movieTitle: string;
+  movieSummary: { title: string; poster_path: string | null; release_date?: string | null; vote_average?: number | null; genre_ids?: number[] };
+  isAuthenticated: boolean;
+  initialInWatchlist: boolean;
+  initialRating: number | null;
+}) {
+  const [rating, setRating] = useState<number | null>(initialRating);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
+  const router = useRouter();
+
+  async function handleRate(value: number) {
+    if (!isAuthenticated) {
+      router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    setRating(value);
+    try {
+      const res = await fetch("/api/ratings", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ movieId, rating: value }),
+      });
+      if (!res.ok) throw new Error();
+      toast(`Rated ${value.toFixed(1)}/5`, "success");
+      router.refresh();
+    } catch {
+      toast("Couldn't save rating", "error");
+    }
+  }
+
+  async function handleShare() {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: movieTitle, url });
+        return;
+      } catch {
+        /* user cancelled -- fall through to copy */
+      }
+    }
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    toast("Link copied to clipboard", "success");
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <WatchlistButton movieId={movieId} movieSummary={movieSummary} initialInWatchlist={initialInWatchlist} isAuthenticated={isAuthenticated} />
+        <button
+          onClick={() => (isAuthenticated ? setModalOpen(true) : router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname)}`))}
+          className="inline-flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-surface-border"
+        >
+          <Clapperboard className="h-4 w-4" /> Log Movie
+        </button>
+        <div className="flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5">
+          <RatingStars value={rating} onChange={handleRate} size="sm" />
+        </div>
+        <Link
+          href="?tab=reviews"
+          scroll={false}
+          className="inline-flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-surface-border"
+        >
+          Write Review
+        </Link>
+        <button
+          onClick={handleShare}
+          aria-label="Share"
+          className="inline-flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-surface-border"
+        >
+          {copied ? <Check className="h-4 w-4 text-accent" /> : <Share2 className="h-4 w-4" />}
+        </button>
+      </div>
+      <LogMovieModal open={modalOpen} onClose={() => setModalOpen(false)} movieId={movieId} movieTitle={movieTitle} />
+    </>
+  );
+}

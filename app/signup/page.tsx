@@ -1,0 +1,160 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { AuthShell, OAuthButtons } from "@/components/auth/auth-shell";
+import { signupSchema } from "@/lib/validation";
+import { slugifyUsername } from "@/lib/utils/format";
+
+export default function SignupPage() {
+  const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
+  const router = useRouter();
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+    const parsed = signupSchema.safeParse({ fullName, username, email, password });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Invalid input");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const availabilityRes = await fetch(`/api/auth/check-username?username=${encodeURIComponent(username)}`);
+      const availability = await availabilityRes.json();
+      if (!availability.available) {
+        setError(availability.reason || "That username is already taken");
+        setLoading(false);
+        return;
+      }
+
+      const supabase = createClient();
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName, username: username.toLowerCase() },
+          emailRedirectTo: `${window.location.origin}/auth/callback?redirectTo=/onboarding`,
+        },
+      });
+      if (signUpError) throw signUpError;
+
+      if (!data.session) {
+        setInfo("Check your email to confirm your account, then log in to finish setup.");
+        setLoading(false);
+        return;
+      }
+
+      router.push("/onboarding");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+      setLoading(false);
+    }
+  }
+
+  function oauth(provider: "google" | "github") {
+    const supabase = createClient();
+    supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/auth/callback?redirectTo=/onboarding` },
+    });
+  }
+
+  return (
+    <AuthShell
+      title="Join a community of movie lovers."
+      subtitle="Track what you watch. Get personalized recommendations."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link href="/login" className="font-medium text-accent hover:text-accent-bright">
+            Log in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
+        {info && <p className="rounded-lg bg-accent-muted px-3 py-2 text-sm text-accent-bright">{info}</p>}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-white">Full name</label>
+          <input
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Lakshmi Narayana"
+            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-white">Username</label>
+          <input
+            required
+            value={username}
+            onChange={(e) => setUsername(slugifyUsername(e.target.value))}
+            placeholder="lakshminarayan"
+            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-white">Email</label>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-white">Password</label>
+          <input
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-white">Confirm password</label>
+          <input
+            type="password"
+            required
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-black transition hover:bg-accent-bright disabled:opacity-60"
+        >
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          Sign up
+        </button>
+      </form>
+      <OAuthButtons onGoogle={() => oauth("google")} onGithub={() => oauth("github")} />
+    </AuthShell>
+  );
+}
