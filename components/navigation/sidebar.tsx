@@ -18,7 +18,7 @@ export function Sidebar({ username }: { username: string | null }) {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-surface-border bg-surface/60 px-4 py-6 md:flex">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-surface-border bg-surface/60 px-4 py-6 lg:flex">
       <Link href="/" className="mb-8 flex items-center gap-2 px-2">
         <Clapperboard className="h-6 w-6 text-accent" />
         <span className="text-lg font-bold tracking-tight text-white">CineLog</span>
@@ -36,7 +36,7 @@ export function Sidebar({ username }: { username: string | null }) {
                 active ? "bg-accent-muted text-accent-bright" : "text-muted hover:bg-surface-card hover:text-white"
               )}
             >
-              <Icon className="h-4.5 w-4.5 h-[18px] w-[18px]" />
+              <Icon className="h-[18px] w-[18px]" />
               {item.label}
             </Link>
           );

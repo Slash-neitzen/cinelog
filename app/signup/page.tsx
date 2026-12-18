@@ -97,26 +97,34 @@ export default function SignupPage() {
         <div>
           <label className="mb-1.5 block text-sm font-medium text-white">Full name</label>
           <input
+            autoComplete="name"
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="Lakshmi Narayana"
+            placeholder="Alex Rivera"
             className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
           />
         </div>
         <div>
           <label className="mb-1.5 block text-sm font-medium text-white">Username</label>
           <input
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             required
             value={username}
             onChange={(e) => setUsername(slugifyUsername(e.target.value))}
-            placeholder="lakshminarayan"
+            placeholder="alexrivera"
             className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
           />
         </div>
         <div>
           <label className="mb-1.5 block text-sm font-medium text-white">Email</label>
           <input
+            autoComplete="email"
+            autoCapitalize="none"
+            inputMode="email"
             type="email"
             required
             value={email}
@@ -128,6 +136,7 @@ export default function SignupPage() {
         <div>
           <label className="mb-1.5 block text-sm font-medium text-white">Password</label>
           <input
+            autoComplete="new-password"
             type="password"
             required
             value={password}
@@ -138,6 +147,7 @@ export default function SignupPage() {
         <div>
           <label className="mb-1.5 block text-sm font-medium text-white">Confirm password</label>
           <input
+            autoComplete="new-password"
             type="password"
             required
             value={confirmPassword}

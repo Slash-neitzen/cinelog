@@ -1,4 +1,5 @@
 import "server-only";
+import { realEnv } from "@/lib/env";
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
 
@@ -12,7 +13,7 @@ export class TMDBError extends Error {
 }
 
 function getAuthHeaders(): HeadersInit {
-  const token = process.env.TMDB_ACCESS_TOKEN;
+  const token = realEnv(process.env.TMDB_ACCESS_TOKEN);
   if (token) {
     return { Authorization: `Bearer ${token}`, accept: "application/json" };
   }
@@ -32,8 +33,8 @@ export async function tmdbFetch<T>(
   params: Record<string, string | number | boolean | undefined> = {},
   revalidateSeconds = 3600
 ): Promise<T> {
-  const apiKey = process.env.TMDB_API_KEY;
-  const accessToken = process.env.TMDB_ACCESS_TOKEN;
+  const apiKey = realEnv(process.env.TMDB_API_KEY);
+  const accessToken = realEnv(process.env.TMDB_ACCESS_TOKEN);
   if (!apiKey && !accessToken) {
     throw new TMDBError(
       "TMDB is not configured. Set TMDB_API_KEY or TMDB_ACCESS_TOKEN in your environment.",
@@ -80,5 +81,5 @@ export async function tmdbFetch<T>(
 }
 
 export function isTMDBConfigured(): boolean {
-  return Boolean(process.env.TMDB_API_KEY || process.env.TMDB_ACCESS_TOKEN);
+  return Boolean(realEnv(process.env.TMDB_API_KEY) || realEnv(process.env.TMDB_ACCESS_TOKEN));
 }

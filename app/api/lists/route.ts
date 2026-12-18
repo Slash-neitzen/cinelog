@@ -60,3 +60,5 @@ export async function POST(request: NextRequest) {
     return handleRouteError(err);
   }
 }
+
+export const dynamic = "force-dynamic";

@@ -63,6 +63,9 @@ function LoginForm() {
         <div>
           <label className="mb-1.5 block text-sm font-medium text-white">Email</label>
           <input
+            autoComplete="email"
+            autoCapitalize="none"
+            inputMode="email"
             type="email"
             required
             value={email}
@@ -79,6 +82,7 @@ function LoginForm() {
             </Link>
           </div>
           <input
+            autoComplete="current-password"
             type="password"
             required
             value={password}

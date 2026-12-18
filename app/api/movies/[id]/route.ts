@@ -14,3 +14,5 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
     return handleRouteError(err);
   }
 }
+
+export const dynamic = "force-dynamic";

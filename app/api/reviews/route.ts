@@ -95,3 +95,5 @@ export async function DELETE(request: NextRequest) {
     return handleRouteError(err);
   }
 }
+
+export const dynamic = "force-dynamic";

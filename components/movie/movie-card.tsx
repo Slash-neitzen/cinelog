@@ -39,7 +39,7 @@ export function MovieCard({ movie, isAuthenticated = false, inWatchlist = false,
             <Film className="h-8 w-8 text-muted" />
           </div>
         )}
-        <div className="absolute right-2 top-2 opacity-0 transition group-hover:opacity-100">
+        <div className="hover-reveal absolute right-2 top-2 transition">
           <WatchlistButton
             movieId={movie.id}
             movieSummary={{

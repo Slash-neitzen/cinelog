@@ -48,6 +48,9 @@ export default function ForgotPasswordPage() {
           <div>
             <label className="mb-1.5 block text-sm font-medium text-white">Email</label>
             <input
+              autoComplete="email"
+              autoCapitalize="none"
+              inputMode="email"
               type="email"
               required
               value={email}

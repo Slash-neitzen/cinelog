@@ -16,17 +16,19 @@ export function MobileBottomNav({ username }: { username: string | null }) {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around border-t border-surface-border bg-surface/95 backdrop-blur md:hidden">
+    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-surface-border bg-surface/95 backdrop-blur lg:hidden">
+      <div className="flex h-16 items-stretch justify-around">
       {items.map((item) => {
         const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href.split("?")[0]);
         const Icon = item.icon;
         return (
-          <Link key={item.label} href={item.href} className="flex flex-col items-center gap-1 px-2 py-1">
+          <Link key={item.label} href={item.href} className="flex flex-1 flex-col items-center justify-center gap-1 px-1">
             <Icon className={cn("h-5 w-5", active ? "text-accent" : "text-muted")} />
             <span className={cn("text-[10px]", active ? "text-accent" : "text-muted")}>{item.label}</span>
           </Link>
         );
       })}
+      </div>
     </nav>
   );
 }

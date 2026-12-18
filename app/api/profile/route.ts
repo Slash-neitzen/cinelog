@@ -27,3 +27,5 @@ export async function PATCH(request: NextRequest) {
     return handleRouteError(err);
   }
 }
+
+export const dynamic = "force-dynamic";

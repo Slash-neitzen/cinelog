@@ -10,3 +10,5 @@ export async function GET() {
     return handleRouteError(err);
   }
 }
+
+export const dynamic = "force-dynamic";

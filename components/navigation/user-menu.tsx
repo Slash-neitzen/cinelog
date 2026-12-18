@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, Settings, UserRound } from "lucide-react";
+import { Activity, Bookmark, LogOut, Settings, UserRound } from "lucide-react";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import { createClient } from "@/lib/supabase/client";
 
@@ -13,11 +13,12 @@ export function UserMenu({ username, avatarUrl, fullName }: { username: string; 
   const router = useRouter();
 
   useEffect(() => {
-    function onClick(e: MouseEvent) {
+    // pointerdown (not mousedown) so taps on iPhone/iPad also close the menu.
+    function onClick(e: PointerEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("pointerdown", onClick);
+    return () => document.removeEventListener("pointerdown", onClick);
   }, []);
 
   async function signOut() {
@@ -29,25 +30,26 @@ export function UserMenu({ username, avatarUrl, fullName }: { username: string; 
 
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => setOpen((v) => !v)} aria-label="Account menu" className="block">
+      <button onClick={() => setOpen((v) => !v)} aria-label="Account menu" aria-expanded={open} className="block">
         <UserAvatar src={avatarUrl} name={fullName || username} size="sm" />
       </button>
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-surface-border bg-surface-card p-1.5 shadow-card">
-          <Link
-            href={`/profile/${username}`}
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white hover:bg-surface"
-          >
-            <UserRound className="h-4 w-4" /> Profile
-          </Link>
-          <Link
-            href="/settings"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white hover:bg-surface"
-          >
-            <Settings className="h-4 w-4" /> Settings
-          </Link>
+          {[
+            { href: `/profile/${username}`, label: "Profile", icon: UserRound },
+            { href: "/watchlist", label: "Watchlist", icon: Bookmark },
+            { href: "/activity", label: "Activity", icon: Activity },
+            { href: "/settings", label: "Settings", icon: Settings },
+          ].map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-white hover:bg-surface"
+            >
+              <Icon className="h-4 w-4" /> {label}
+            </Link>
+          ))}
           <button
             onClick={signOut}
             className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-400 hover:bg-surface"

@@ -49,6 +49,7 @@ export default function ResetPasswordPage() {
           <div>
             <label className="mb-1.5 block text-sm font-medium text-white">New password</label>
             <input
+              autoComplete="new-password"
               type="password"
               required
               value={password}
@@ -59,6 +60,7 @@ export default function ResetPasswordPage() {
           <div>
             <label className="mb-1.5 block text-sm font-medium text-white">Confirm new password</label>
             <input
+              autoComplete="new-password"
               type="password"
               required
               value={confirmPassword}

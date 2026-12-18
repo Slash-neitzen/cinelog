@@ -130,7 +130,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
                 <button
                   onClick={() => removeMovie(movie.id)}
                   aria-label="Remove from list"
-                  className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 opacity-0 transition group-hover:opacity-100"
+                  className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 transition hover-reveal"
                 >
                   <Trash2 className="h-3.5 w-3.5 text-white" />
                 </button>

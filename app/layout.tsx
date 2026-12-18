@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 import { Sidebar } from "@/components/navigation/sidebar";
@@ -19,7 +19,17 @@ export const metadata: Metadata = {
     siteName: "CineLog",
     type: "website",
   },
+  applicationName: "CineLog",
+  appleWebApp: { capable: true, title: "CineLog", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
   twitter: { card: "summary_large_image", title: "CineLog", description: "Good movies. Better people." },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0a0b0d",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -32,9 +42,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ToastProvider>
           <div className="flex min-h-screen">
             <Sidebar username={username} />
-            <div className="flex min-h-screen flex-1 flex-col">
+            <div className="flex min-h-screen min-w-0 flex-1 flex-col">
               <Topbar profile={session?.profile ?? null} />
-              <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10 lg:px-10">{children}</main>
+              <main className="min-w-0 flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:pb-10 lg:px-10">{children}</main>
             </div>
           </div>
           <MobileBottomNav username={username} />

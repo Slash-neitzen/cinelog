@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { realEnv } from "@/lib/env";
 
 /**
  * Service-role Supabase client. Bypasses Row Level Security -- NEVER import
@@ -8,8 +9,8 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
  * Every call site must independently enforce its own authorization.
  */
 export function createAdminClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = realEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const serviceKey = realEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !serviceKey) {
     throw new Error(
       "Supabase admin client is not configured. Set SUPABASE_SERVICE_ROLE_KEY."

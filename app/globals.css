@@ -12,6 +12,18 @@
   body {
     @apply bg-background text-white antialiased;
   }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* iOS Safari zooms the page when a focused field uses text under 16px. */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
   ::selection {
     @apply bg-accent/30 text-white;
   }
@@ -21,6 +33,24 @@
 }
 
 @layer utilities {
+  /* Controls that appear on hover with a mouse, but stay visible on touch
+     screens (iPhone/iPad) where there is no hover. */
+  @media (hover: hover) and (pointer: fine) {
+    .hover-reveal {
+      opacity: 0;
+    }
+    .group:hover .hover-reveal,
+    .hover-reveal:focus-within,
+    .hover-reveal:focus-visible {
+      opacity: 1;
+    }
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
