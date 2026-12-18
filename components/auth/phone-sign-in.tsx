@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { destinationAfterSignIn, getEnabledProviders } from "@/lib/auth/client-auth";
+import { FormAlert, inputClass, labelClass, primaryButtonClass } from "@/components/auth/form-ui";
 
 const COUNTRIES = [
   { code: "IN", dial: "91", name: "India" },
@@ -131,23 +132,16 @@ export function PhoneSignIn({ redirectTo, onUseEmail }: { redirectTo: string | n
     }
   }
 
-  const inputClass =
-    "w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent";
-  const buttonClass =
-    "flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-60";
+  const buttonClass = primaryButtonClass;
 
   return (
     <div className="space-y-4">
-      {error && (
-        <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">
-          {error}
-        </p>
-      )}
+      {error && <FormAlert>{error}</FormAlert>}
 
       {!sentTo ? (
         <form onSubmit={sendCode} className="space-y-4">
           <div>
-            <label htmlFor="phone-number" className="mb-1.5 block text-sm font-medium text-white">
+            <label htmlFor="phone-number" className={labelClass}>
               Phone number
             </label>
             <div className="flex gap-2">
@@ -155,7 +149,7 @@ export function PhoneSignIn({ redirectTo, onUseEmail }: { redirectTo: string | n
                 aria-label="Country code"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-[6.5rem] shrink-0 rounded-lg border border-surface-border bg-background px-2 py-2.5 text-sm text-white outline-none focus:border-accent"
+                className={`${inputClass} w-[6.75rem] shrink-0 px-2.5`}
               >
                 {COUNTRIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -175,7 +169,7 @@ export function PhoneSignIn({ redirectTo, onUseEmail }: { redirectTo: string | n
                 className={inputClass}
               />
             </div>
-            <p className="mt-1.5 text-xs text-muted">We&apos;ll text you a 6-digit code. Standard message rates may apply.</p>
+            <p className="mt-1.5 text-xs text-white/45">We&apos;ll text you a 6-digit code. Standard message rates may apply.</p>
           </div>
           <button type="submit" disabled={loading} className={buttonClass}>
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -185,7 +179,7 @@ export function PhoneSignIn({ redirectTo, onUseEmail }: { redirectTo: string | n
       ) : (
         <form onSubmit={verify} className="space-y-4">
           <div>
-            <label htmlFor="phone-code" className="mb-1.5 block text-sm font-medium text-white">
+            <label htmlFor="phone-code" className={labelClass}>
               Enter the code sent to {sentTo}
             </label>
             <input
@@ -199,7 +193,7 @@ export function PhoneSignIn({ redirectTo, onUseEmail }: { redirectTo: string | n
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               placeholder="123456"
-              className={`${inputClass} text-center text-lg tracking-[0.5em]`}
+              className={`${inputClass} h-12 text-center font-mono text-xl tracking-[0.5em]`}
             />
           </div>
           <button type="submit" disabled={loading || code.length !== 6} className={buttonClass}>
@@ -213,18 +207,18 @@ export function PhoneSignIn({ redirectTo, onUseEmail }: { redirectTo: string | n
                 setSentTo(null);
                 setError(null);
               }}
-              className="text-muted hover:text-white"
+              className="text-white/55 hover:text-white"
             >
               Change number
             </button>
-            <button type="button" disabled={cooldown > 0 || loading} onClick={() => sendCode()} className="text-accent-bright hover:text-white disabled:text-muted">
+            <button type="button" disabled={cooldown > 0 || loading} onClick={() => sendCode()} className="font-medium text-white hover:underline disabled:font-normal disabled:text-white/40 disabled:no-underline">
               {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
             </button>
           </div>
         </form>
       )}
 
-      <button type="button" onClick={onUseEmail} className="flex items-center gap-1.5 text-sm text-muted hover:text-white">
+      <button type="button" onClick={onUseEmail} className="flex items-center gap-1.5 text-sm text-white/55 transition hover:text-white">
         <ArrowLeft className="h-4 w-4" /> Use email instead
       </button>
     </div>

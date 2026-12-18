@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, OAuthButtons } from "@/components/auth/auth-shell";
 import { PhoneSignIn } from "@/components/auth/phone-sign-in";
+import { Field, FormAlert, PasswordField, SubmitButton } from "@/components/auth/form-ui";
 import { startGoogleSignIn } from "@/lib/auth/client-auth";
 import { signupSchema } from "@/lib/validation";
 import { slugifyUsername } from "@/lib/utils/format";
@@ -16,7 +16,6 @@ export default function SignupPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
@@ -28,10 +27,6 @@ export default function SignupPage() {
     setError(null);
     setInfo(null);
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
     const parsed = signupSchema.safeParse({ fullName, username, email, password });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Invalid input");
@@ -54,7 +49,7 @@ export default function SignupPage() {
         email: email.trim(),
         password,
         options: {
-          data: { full_name: fullName, username: username.toLowerCase() },
+          data: { full_name: fullName.trim(), username: username.toLowerCase() },
           emailRedirectTo: `${window.location.origin}/auth/callback?redirectTo=/onboarding`,
         },
       });
@@ -67,7 +62,7 @@ export default function SignupPage() {
       }
 
       if (!data.session) {
-        setInfo("Check your email to confirm your account, then log in to finish setup.");
+        setInfo(`Almost there. We sent a confirmation link to ${email.trim()}. Open it to finish creating your account.`);
         setLoading(false);
         return;
       }
@@ -92,12 +87,12 @@ export default function SignupPage() {
 
   return (
     <AuthShell
-      title="Join a community of movie lovers."
-      subtitle="Track what you watch. Get personalized recommendations."
+      title="Create your account"
+      subtitle="Rate films, keep a watchlist, and get picks that fit your taste."
       footer={
         <>
-          Already have an account?{" "}
-          <Link href="/login" className="font-medium text-accent-bright hover:text-white">
+          Already on CineLog?{" "}
+          <Link href="/login" className="font-medium text-white underline-offset-4 hover:underline">
             Log in
           </Link>
         </>
@@ -105,88 +100,72 @@ export default function SignupPage() {
     >
       {mode === "phone" ? (
         <PhoneSignIn redirectTo="/onboarding" onUseEmail={() => setMode("email")} />
+      ) : info ? (
+        <FormAlert kind="success">{info}</FormAlert>
       ) : (
-      <>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
-        {info && <p role="status" className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">{info}</p>}
-        <div>
-          <label htmlFor="signup-full-name" className="mb-1.5 block text-sm font-medium text-white">Full name</label>
-          <input
-            id="signup-full-name"
-            autoComplete="name"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Alex Rivera"
-            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+        <div className="space-y-5">
+          {error && <FormAlert>{error}</FormAlert>}
+          <OAuthButtons
+            onGoogle={google}
+            onPhone={() => {
+              setError(null);
+              setMode("phone");
+            }}
           />
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                id="signup-full-name"
+                label="Name"
+                autoComplete="name"
+                required
+                maxLength={80}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Alex Rivera"
+              />
+              <Field
+                id="signup-username"
+                label="Username"
+                prefix="@"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+                maxLength={30}
+                value={username}
+                onChange={(e) => setUsername(slugifyUsername(e.target.value))}
+                placeholder="alexrivera"
+              />
+            </div>
+            <Field
+              id="signup-email"
+              label="Email"
+              autoComplete="email"
+              autoCapitalize="none"
+              inputMode="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+            <PasswordField
+              id="signup-password"
+              label="Password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              hint="At least 8 characters."
+            />
+            <div className="pt-1">
+              <SubmitButton loading={loading}>Create account</SubmitButton>
+            </div>
+          </form>
         </div>
-        <div>
-          <label htmlFor="signup-username" className="mb-1.5 block text-sm font-medium text-white">Username</label>
-          <input
-            id="signup-username"
-            autoComplete="username"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            required
-            value={username}
-            onChange={(e) => setUsername(slugifyUsername(e.target.value))}
-            placeholder="alexrivera"
-            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
-          />
-        </div>
-        <div>
-          <label htmlFor="signup-email" className="mb-1.5 block text-sm font-medium text-white">Email</label>
-          <input
-            id="signup-email"
-            autoComplete="email"
-            autoCapitalize="none"
-            inputMode="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
-          />
-        </div>
-        <div>
-          <label htmlFor="signup-password" className="mb-1.5 block text-sm font-medium text-white">Password</label>
-          <input
-            id="signup-password"
-            autoComplete="new-password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
-          />
-        </div>
-        <div>
-          <label htmlFor="signup-confirm-password" className="mb-1.5 block text-sm font-medium text-white">Confirm password</label>
-          <input
-            id="signup-confirm-password"
-            autoComplete="new-password"
-            type="password"
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-60"
-        >
-          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-          Sign up
-        </button>
-      </form>
-      <OAuthButtons onGoogle={google} onPhone={() => { setError(null); setMode("phone"); }} />
-      </>
       )}
     </AuthShell>
   );

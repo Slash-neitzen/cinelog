@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 import { Sidebar } from "@/components/navigation/sidebar";
@@ -6,6 +7,10 @@ import { MobileBottomNav } from "@/components/navigation/mobile-bottom-nav";
 import { Topbar } from "@/components/navigation/topbar";
 import { AppChrome } from "@/components/navigation/app-chrome";
 import { getSession } from "@/lib/auth/session";
+
+// Text face and a display face for headings. Self-hosted by Next, no layout shift.
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -38,8 +43,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const username = session?.profile?.username ?? null;
 
   return (
-    <html lang="en" className="dark">
-      <body className="font-sans">
+    <html lang="en" className={`dark ${sans.variable} ${display.variable}`}>
+      <body className="font-sans antialiased">
         <ToastProvider>
           <AppChrome
             sidebar={<Sidebar username={username} />}

@@ -7,15 +7,15 @@ export const usernameSchema = z
   .regex(/^[a-z0-9_]+$/, "Lowercase letters, numbers, and underscores only");
 
 export const signupSchema = z.object({
-  fullName: z.string().min(1, "Required").max(80),
+  fullName: z.string().trim().min(1, "Enter your name.").max(80),
   username: usernameSchema,
-  email: z.string().email("Invalid email"),
-  password: z.string().min(8, "At least 8 characters"),
+  email: z.string().trim().email("Enter a valid email address."),
+  password: z.string().min(8, "Use at least 8 characters for your password."),
 });
 
 export const loginSchema = z.object({
-  email: z.string().email("Invalid email"),
-  password: z.string().min(1, "Required"),
+  email: z.string().trim().email("Enter a valid email address."),
+  password: z.string().min(1, "Enter your password."),
 });
 
 export const ratingSchema = z.object({

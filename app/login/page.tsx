@@ -3,10 +3,10 @@
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, OAuthButtons } from "@/components/auth/auth-shell";
 import { PhoneSignIn } from "@/components/auth/phone-sign-in";
+import { Field, FormAlert, PasswordField, SubmitButton } from "@/components/auth/form-ui";
 import { destinationAfterSignIn, startGoogleSignIn } from "@/lib/auth/client-auth";
 import { loginSchema } from "@/lib/validation";
 import { safeRedirectPath } from "@/lib/utils/safe-redirect";
@@ -40,7 +40,7 @@ function LoginForm() {
           signInError.message === "Invalid login credentials"
             ? "Incorrect email or password."
             : signInError.message === "Email not confirmed"
-            ? "Please confirm your email first -- check your inbox for the link."
+            ? "Please confirm your email first. Check your inbox for the link."
             : signInError.message
         );
         setLoading(false);
@@ -67,13 +67,13 @@ function LoginForm() {
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Log in to continue your movie journey."
+      title="Log in to CineLog"
+      subtitle="Good to see you again."
       footer={
         <>
-          Don&apos;t have an account?{" "}
-          <Link href="/signup" className="font-medium text-accent-bright hover:text-white">
-            Sign up
+          New to CineLog?{" "}
+          <Link href="/signup" className="font-medium text-white underline-offset-4 hover:underline">
+            Create an account
           </Link>
         </>
       }
@@ -81,53 +81,46 @@ function LoginForm() {
       {mode === "phone" ? (
         <PhoneSignIn redirectTo={redirectTo} onUseEmail={() => setMode("email")} />
       ) : (
-      <>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
-        <div>
-          <label htmlFor="login-email" className="mb-1.5 block text-sm font-medium text-white">Email</label>
-          <input
-            id="login-email"
-            autoComplete="email"
-            autoCapitalize="none"
-            inputMode="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+        <div className="space-y-5">
+          {error && <FormAlert>{error}</FormAlert>}
+          <OAuthButtons
+            onGoogle={google}
+            onPhone={() => {
+              setError(null);
+              setMode("phone");
+            }}
           />
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <Field
+              id="login-email"
+              label="Email"
+              autoComplete="email"
+              autoCapitalize="none"
+              inputMode="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+            <PasswordField
+              id="login-password"
+              label="Password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              trailing={
+                <Link href="/forgot-password" className="text-[13px] text-white/55 transition hover:text-white">
+                  Forgot password?
+                </Link>
+              }
+            />
+            <div className="pt-1">
+              <SubmitButton loading={loading}>Log in</SubmitButton>
+            </div>
+          </form>
         </div>
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="login-password" className="block text-sm font-medium text-white">Password</label>
-            <Link href="/forgot-password" className="text-xs text-accent-bright hover:text-white">
-              Forgot password?
-            </Link>
-          </div>
-          <input
-            id="login-password"
-            autoComplete="current-password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-60"
-        >
-          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-          Log in
-        </button>
-      </form>
-      <OAuthButtons onGoogle={google} onPhone={() => { setError(null); setMode("phone"); }} />
-      </>
       )}
     </AuthShell>
   );

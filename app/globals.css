@@ -24,6 +24,12 @@
       font-size: 16px !important;
     }
   }
+  /* Page and section headings use the display face. */
+  h1,
+  h2 {
+    font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
   ::selection {
     @apply bg-accent/30 text-white;
   }
