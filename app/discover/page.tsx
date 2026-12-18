@@ -4,6 +4,7 @@ import { UserRound } from "lucide-react";
 import { isTMDBConfigured } from "@/lib/tmdb/client";
 import { getGenres } from "@/lib/tmdb/movies";
 import { discoverMovies } from "@/lib/tmdb/discover";
+import { discoverFiltersFromParams } from "@/lib/tmdb/discover-params";
 import { searchMovies } from "@/lib/tmdb/search";
 import { discoverTV, searchTV } from "@/lib/tmdb/tv";
 import { getPopularPeople } from "@/lib/tmdb/people";
@@ -16,7 +17,7 @@ import { DiscoverResults } from "@/components/movie/discover-results";
 import { SetupNotice } from "@/components/ui/setup-notice";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils/cn";
-import { Film } from "lucide-react";
+import { Film, Search, X } from "lucide-react";
 
 export const metadata = { title: "Discover" };
 
@@ -35,8 +36,10 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Rec
     );
   }
 
-  const tab = searchParams.type ?? "movies";
-  const q = searchParams.q ?? "";
+  const tab = TABS.some((t) => t.key === searchParams.type) ? searchParams.type! : "movies";
+  const q = (searchParams.q ?? "").trim();
+  const personName = searchParams.person ? searchParams.name ?? "this person" : null;
+  const heading = q ? `Results for “${q}”` : personName ? `Movies with ${personName}` : "Discover";
   const session = await getSession().catch(() => null);
   const supabase = createClient();
   const watchlistIds = session ? await getUserWatchlistIds(supabase, session.userId) : new Set<number>();
@@ -46,14 +49,39 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Rec
   return (
     <div>
       <div className="mb-6 flex flex-col gap-4">
-        <h1 className="text-2xl font-bold text-white">Discover Movies</h1>
-        <div className="flex gap-1 border-b border-surface-border">
+        <form action="/discover" className="relative max-w-xl">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          {tab !== "movies" && <input type="hidden" name="type" value={tab} />}
+          <input
+            name="q"
+            type="search"
+            enterKeyHint="search"
+            defaultValue={q}
+            key={q}
+            placeholder={tab === "people" ? "Search actors and directors" : tab === "tv" ? "Search TV shows" : "Search movies by title"}
+            aria-label="Search"
+            autoComplete="off"
+            className="w-full rounded-xl border border-surface-border bg-surface-card py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+          />
+        </form>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-bold text-white">{heading}</h1>
+          {(q || personName) && (
+            <Link
+              href={`/discover${tab !== "movies" ? `?type=${tab}` : ""}`}
+              className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-muted hover:bg-surface-card hover:text-white"
+            >
+              <X className="h-4 w-4" /> Clear
+            </Link>
+          )}
+        </div>
+        <div className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto border-b border-surface-border px-4 sm:mx-0 sm:px-0">
           {TABS.map((t) => (
             <Link
               key={t.key}
               href={`/discover?type=${t.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
               className={cn(
-                "px-4 py-2 text-sm font-medium",
+                "whitespace-nowrap px-4 py-2 text-sm font-medium",
                 tab === t.key ? "border-b-2 border-accent text-white" : "text-muted hover:text-white"
               )}
             >
@@ -61,7 +89,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Rec
             </Link>
           ))}
         </div>
-        {tab === "movies" && <FilterBar genres={genres} />}
+        {tab === "movies" && !q && !personName && <FilterBar genres={genres} />}
       </div>
 
       {tab === "movies" && <MoviesTab searchParams={searchParams} isAuthenticated={!!session} watchlistIds={watchlistIds} />}
@@ -80,34 +108,16 @@ async function MoviesTab({
   isAuthenticated: boolean;
   watchlistIds: Set<number>;
 }) {
-  const q = searchParams.q ?? "";
-  const sortMap: Record<string, string> = {
-    popular: "popularity.desc",
-    top_rated: "vote_average.desc",
-    newest: "primary_release_date.desc",
-    title: "original_title.asc",
-  };
-  const runtimeMap: Record<string, [number | undefined, number | undefined]> = {
-    short: [undefined, 90],
-    medium: [90, 150],
-    long: [150, undefined],
-  };
-  const [minRuntime, maxRuntime] = searchParams.runtime ? runtimeMap[searchParams.runtime] ?? [undefined, undefined] : [undefined, undefined];
-
+  const q = (searchParams.q ?? "").trim();
   const data = q
     ? await searchMovies(q, 1)
-    : await discoverMovies({
-        genreIds: searchParams.genre ? [Number(searchParams.genre)] : undefined,
-        year: searchParams.year ? Number(searchParams.year) : undefined,
-        language: searchParams.language || undefined,
-        minRating: searchParams.rating ? Number(searchParams.rating) : undefined,
-        minRuntime,
-        maxRuntime,
-        sortBy: sortMap[searchParams.sort ?? "popular"] ?? "popularity.desc",
-      });
+    : await discoverMovies(discoverFiltersFromParams((k) => searchParams[k]));
 
   return (
     <DiscoverResults
+      // Re-mount when the search or filters change so the grid shows the new
+      // results instead of keeping the previous ones.
+      key={JSON.stringify(searchParams)}
       initialResults={data.results}
       initialTotalPages={Math.min(data.total_pages, 500)}
       isAuthenticated={isAuthenticated}
@@ -156,17 +166,21 @@ async function PeopleTab({ q }: { q: string }) {
   return (
     <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
       {data.results.map((person) => (
-        <div key={person.id} className="text-center">
-          <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full bg-surface-card ring-1 ring-surface-border">
+        <Link
+          key={person.id}
+          href={`/discover?person=${person.id}&name=${encodeURIComponent(person.name)}`}
+          className="group text-center"
+        >
+          <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full bg-surface-card ring-1 ring-surface-border transition group-hover:ring-accent">
             {profileUrl(person.profile_path) ? (
-              <Image src={profileUrl(person.profile_path)!} alt={person.name} fill className="object-cover" />
+              <Image src={profileUrl(person.profile_path)!} alt={person.name} fill sizes="80px" className="object-cover" />
             ) : (
               <UserRound className="m-auto h-8 w-8 text-muted" />
             )}
           </div>
           <p className="mt-2 line-clamp-1 text-xs font-medium text-white">{person.name}</p>
           <p className="line-clamp-1 text-[11px] text-muted">{person.known_for_department}</p>
-        </div>
+        </Link>
       ))}
     </div>
   );

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { cacheMovie, partialToSummary } from "@/lib/movies/cache";
+import { ensureMovieCached } from "@/lib/movies/cache";
 import { watchlistItemSchema } from "@/lib/validation";
 import { handleRouteError, unauthorized, zodError } from "@/lib/api/respond";
 
@@ -49,9 +49,7 @@ export async function POST(request: NextRequest) {
     const parsed = watchlistItemSchema.safeParse(body);
     if (!parsed.success) return zodError(parsed.error);
 
-    if (body.movie) {
-      await cacheMovie(supabase, partialToSummary(parsed.data.movieId, body.movie));
-    }
+    if (!(await ensureMovieCached(parsed.data.movieId, body.movie))) return NextResponse.json({ error: "We couldn't find that movie. Please try again." }, { status: 404 });
 
     const watchlistId = await getOrCreateWatchlistId(supabase, user.id);
     const { error } = await supabase

@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getMovieDetails } from "@/lib/tmdb/movies";
-import { cacheMovie } from "@/lib/movies/cache";
+import { ensureMovieCached } from "@/lib/movies/cache";
 import { reviewSchema } from "@/lib/validation";
 import { handleRouteError, unauthorized, zodError } from "@/lib/api/respond";
 import { rateLimit } from "@/lib/utils/rate-limit";
@@ -59,8 +58,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Your review couldn't be posted -- it looks like spam." }, { status: 422 });
     }
 
-    const movie = await getMovieDetails(movieId).catch(() => null);
-    if (movie) await cacheMovie(supabase, movie);
+    if (!(await ensureMovieCached(movieId))) return NextResponse.json({ error: "We couldn't find that movie. Please try again." }, { status: 404 });
 
     if (rating !== null && rating !== undefined) {
       await supabase.from("ratings").upsert({ user_id: user.id, movie_id: movieId, rating }, { onConflict: "user_id,movie_id" });

@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     const { followingId } = await request.json();
     if (!followingId || followingId === user.id) return NextResponse.json({ error: "Invalid target" }, { status: 400 });
 
-    const { error } = await supabase.from("follows").upsert({ follower_id: user.id, following_id: followingId }, { onConflict: "follower_id,following_id" });
+    const { error } = await supabase.from("follows").upsert({ follower_id: user.id, following_id: followingId }, { onConflict: "follower_id,following_id", ignoreDuplicates: true });
     if (error) throw error;
     return NextResponse.json({ ok: true });
   } catch (err) {

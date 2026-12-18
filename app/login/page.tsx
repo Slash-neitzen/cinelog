@@ -7,15 +7,18 @@ import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { AuthShell, OAuthButtons } from "@/components/auth/auth-shell";
 import { loginSchema } from "@/lib/validation";
+import { safeRedirectPath } from "@/lib/utils/safe-redirect";
 
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/";
+  const redirectTo = safeRedirectPath(searchParams.get("redirectTo"));
+  const [error, setError] = useState<string | null>(
+    searchParams.get("error") === "link" ? "That sign-in link is invalid or has expired. Please try again." : null
+  );
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,23 +29,40 @@ function LoginForm() {
       return;
     }
     setLoading(true);
-    const supabase = createClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (signInError) {
-      setError(signInError.message);
-      return;
+    try {
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (signInError) {
+        setError(
+          signInError.message === "Invalid login credentials"
+            ? "Incorrect email or password."
+            : signInError.message === "Email not confirmed"
+            ? "Please confirm your email first -- check your inbox for the link."
+            : signInError.message
+        );
+        setLoading(false);
+        return;
+      }
+      // Keep the button in its loading state while the next page loads.
+      router.push(redirectTo);
+      router.refresh();
+    } catch {
+      setError("Sign-in is unavailable right now. Please try again later.");
+      setLoading(false);
     }
-    router.push(redirectTo);
-    router.refresh();
   }
 
-  function oauth(provider: "google" | "github") {
-    const supabase = createClient();
-    supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}` },
-    });
+  async function oauth(provider: "google" | "github") {
+    setError(null);
+    try {
+      const { error: oauthError } = await createClient().auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}` },
+      });
+      if (oauthError) throw oauthError;
+    } catch {
+      setError(`${provider === "google" ? "Google" : "GitHub"} sign-in isn't available right now.`);
+    }
   }
 
   return (
@@ -87,7 +107,7 @@ function LoginForm() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
+            placeholder="Enter your password"
             className="w-full rounded-lg border border-surface-border bg-background px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
           />
         </div>

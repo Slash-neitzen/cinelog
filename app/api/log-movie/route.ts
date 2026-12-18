@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getMovieDetails } from "@/lib/tmdb/movies";
-import { cacheMovie } from "@/lib/movies/cache";
+import { ensureMovieCached } from "@/lib/movies/cache";
 import { logMovieSchema } from "@/lib/validation";
 import { handleRouteError, unauthorized, zodError } from "@/lib/api/respond";
 
@@ -17,8 +16,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) return zodError(parsed.error);
     const { movieId, watchedDate, rating, reviewText, isRewatch, postAsReview } = parsed.data;
 
-    const movie = await getMovieDetails(movieId).catch(() => null);
-    if (movie) await cacheMovie(supabase, movie);
+    if (!(await ensureMovieCached(movieId))) return NextResponse.json({ error: "We couldn't find that movie. Please try again." }, { status: 404 });
 
     const { error: historyError } = await supabase.from("watch_history").insert({
       user_id: user.id,

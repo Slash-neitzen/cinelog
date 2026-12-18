@@ -1,59 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { discoverMovies } from "@/lib/tmdb/discover";
+import { discoverFiltersFromParams } from "@/lib/tmdb/discover-params";
 import { searchMovies } from "@/lib/tmdb/search";
 import { handleRouteError } from "@/lib/api/respond";
 import { rateLimit } from "@/lib/utils/rate-limit";
+import { clientIp } from "@/lib/utils/client-ip";
 
+// "Load more" on the Discover page.
 export async function GET(request: NextRequest) {
   try {
-    const ip = request.headers.get("x-forwarded-for") ?? "anon";
-    const limited = rateLimit(`discover:${ip}`, 60, 60_000);
+    const limited = rateLimit(`discover:${clientIp(request)}`, 60, 60_000);
     if (!limited.ok) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
 
     const sp = new URL(request.url).searchParams;
-    const q = sp.get("q") ?? "";
-    const page = Number(sp.get("page") ?? "1");
+    const q = (sp.get("q") ?? "").trim();
+    // TMDB only serves pages 1-500.
+    const page = Math.min(Math.max(Math.floor(Number(sp.get("page")) || 1), 1), 500);
 
-    if (q.trim()) {
-      const results = await searchMovies(q, page);
-      return NextResponse.json(results);
+    if (q) {
+      return NextResponse.json(await searchMovies(q, page));
     }
-
-    const genre = sp.get("genre");
-    const year = sp.get("year");
-    const language = sp.get("language");
-    const rating = sp.get("rating");
-    const runtime = sp.get("runtime");
-    const sort = sp.get("sort");
-
-    const sortMap: Record<string, string> = {
-      trending: "popularity.desc",
-      popular: "popularity.desc",
-      now_playing: "primary_release_date.desc",
-      top_rated: "vote_average.desc",
-      newest: "primary_release_date.desc",
-      rating: "vote_average.desc",
-      title: "original_title.asc",
-    };
-
-    const runtimeMap: Record<string, [number | undefined, number | undefined]> = {
-      short: [undefined, 90],
-      medium: [90, 150],
-      long: [150, undefined],
-    };
-    const [minRuntime, maxRuntime] = runtime ? runtimeMap[runtime] ?? [undefined, undefined] : [undefined, undefined];
-
-    const results = await discoverMovies({
-      genreIds: genre ? [Number(genre)] : undefined,
-      year: year ? Number(year) : undefined,
-      language: language || undefined,
-      minRating: rating ? Number(rating) : undefined,
-      minRuntime,
-      maxRuntime,
-      sortBy: sort ? sortMap[sort] ?? sort : "popularity.desc",
-      page,
-    });
-    return NextResponse.json(results);
+    return NextResponse.json(await discoverMovies(discoverFiltersFromParams((k) => sp.get(k), page)));
   } catch (err) {
     return handleRouteError(err);
   }

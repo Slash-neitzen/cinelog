@@ -9,7 +9,6 @@ import { backdropUrl, formatRuntime, posterUrl, releaseYear } from "@/lib/tmdb/i
 import { isTMDBConfigured, TMDBError } from "@/lib/tmdb/client";
 import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { cacheMovie } from "@/lib/movies/cache";
 import { getRecommendations } from "@/lib/recommendations/engine";
 import { discoverByGenreBlend } from "@/lib/tmdb/recommendations";
 import { MovieActions } from "@/components/movie/movie-actions";
@@ -79,7 +78,6 @@ export default async function MovieDetailsPage({
 
   const session = await getSession().catch(() => null);
   const supabase = createClient();
-  await cacheMovie(supabase, movie).catch(() => {});
 
   const tab = TABS.some((t) => t.key === searchParams.tab) ? searchParams.tab! : "overview";
 

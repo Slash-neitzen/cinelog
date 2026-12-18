@@ -242,10 +242,10 @@ create policy "profiles_select_all" on public.profiles for select using (true);
 create policy "profiles_insert_self" on public.profiles for insert with check (auth.uid() = id);
 create policy "profiles_update_self" on public.profiles for update using (auth.uid() = id);
 
--- movies cache: publicly readable; any authenticated user may upsert cache rows
+-- movies cache: publicly readable. Only the server (service role, which
+-- bypasses RLS) writes to it -- see lib/movies/cache.ts -- so users can't
+-- rename or vandalise movies through the public API.
 create policy "movies_select_all" on public.movies for select using (true);
-create policy "movies_insert_auth" on public.movies for insert to authenticated with check (true);
-create policy "movies_update_auth" on public.movies for update to authenticated using (true);
 
 -- ratings: public read (needed for taste stats on public profiles), owner write
 create policy "ratings_select_all" on public.ratings for select using (true);

@@ -32,9 +32,10 @@ export function MovieActions({
 
   async function handleRate(value: number) {
     if (!isAuthenticated) {
-      router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname)}`);
+      router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname + window.location.search)}`);
       return;
     }
+    const previous = rating;
     setRating(value);
     try {
       const res = await fetch("/api/ratings", {
@@ -46,7 +47,8 @@ export function MovieActions({
       toast(`Rated ${value.toFixed(1)}/5`, "success");
       router.refresh();
     } catch {
-      toast("Couldn't save rating", "error");
+      setRating(previous);
+      toast("Couldn't save your rating. Please try again.", "error");
     }
   }
 
@@ -55,15 +57,19 @@ export function MovieActions({
     if (navigator.share) {
       try {
         await navigator.share({ title: movieTitle, url });
-        return;
       } catch {
-        /* user cancelled -- fall through to copy */
+        // Cancelling the share sheet (common on iPhone/iPad) is not an error.
       }
+      return;
     }
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    toast("Link copied to clipboard", "success");
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast("Link copied to clipboard", "success");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast("Couldn't copy the link", "error");
+    }
   }
 
   return (
@@ -71,7 +77,7 @@ export function MovieActions({
       <div className="flex flex-wrap items-center gap-3">
         <WatchlistButton movieId={movieId} movieSummary={movieSummary} initialInWatchlist={initialInWatchlist} isAuthenticated={isAuthenticated} />
         <button
-          onClick={() => (isAuthenticated ? setModalOpen(true) : router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname)}`))}
+          onClick={() => (isAuthenticated ? setModalOpen(true) : router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname + window.location.search)}`))}
           className="inline-flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-surface-border"
         >
           <Clapperboard className="h-4 w-4" /> Log Movie

@@ -32,7 +32,7 @@ export function WatchlistButton({
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated) {
-      router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname)}`);
+      router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname + window.location.search)}`);
       return;
     }
     const next = !inWatchlist;
@@ -44,11 +44,14 @@ export function WatchlistButton({
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ movieId, movie: movieSummary }),
         });
-        if (!res.ok) throw new Error((await res.json()).error);
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || "Couldn't update your watchlist. Please try again.");
+        }
         toast(next ? "Added to watchlist" : "Removed from watchlist", "success");
       } catch (err) {
         setInWatchlist(!next);
-        toast(err instanceof Error ? err.message : "Something went wrong", "error");
+        toast(err instanceof Error && err.message ? err.message : "Couldn't update your watchlist. Please try again.", "error");
       }
     });
   }

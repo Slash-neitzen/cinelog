@@ -38,6 +38,7 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const availabilityRes = await fetch(`/api/auth/check-username?username=${encodeURIComponent(username)}`);
+      if (!availabilityRes.ok) throw new Error("Sign-up is unavailable right now. Please try again later.");
       const availability = await availabilityRes.json();
       if (!availability.available) {
         setError(availability.reason || "That username is already taken");
@@ -47,14 +48,20 @@ export default function SignupPage() {
 
       const supabase = createClient();
       const { data, error: signUpError } = await supabase.auth.signUp({
-        email,
+        email: email.trim(),
         password,
         options: {
           data: { full_name: fullName, username: username.toLowerCase() },
           emailRedirectTo: `${window.location.origin}/auth/callback?redirectTo=/onboarding`,
         },
       });
-      if (signUpError) throw signUpError;
+      if (signUpError) {
+        throw new Error(
+          /already registered|already exists/i.test(signUpError.message)
+            ? "An account with this email already exists. Try logging in instead."
+            : signUpError.message
+        );
+      }
 
       if (!data.session) {
         setInfo("Check your email to confirm your account, then log in to finish setup.");
@@ -70,12 +77,17 @@ export default function SignupPage() {
     }
   }
 
-  function oauth(provider: "google" | "github") {
-    const supabase = createClient();
-    supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback?redirectTo=/onboarding` },
-    });
+  async function oauth(provider: "google" | "github") {
+    setError(null);
+    try {
+      const { error: oauthError } = await createClient().auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${window.location.origin}/auth/callback?redirectTo=/onboarding` },
+      });
+      if (oauthError) throw oauthError;
+    } catch {
+      setError(`${provider === "google" ? "Google" : "GitHub"} sign-up isn't available right now.`);
+    }
   }
 
   return (

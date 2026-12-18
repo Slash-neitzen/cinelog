@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -9,17 +10,21 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   }, [error]);
 
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-center">
+    <div className="flex flex-col items-center justify-center px-4 py-24 text-center">
       <AlertTriangle className="h-12 w-12 text-red-400" />
       <h1 className="mt-4 text-2xl font-bold text-white">Something went wrong</h1>
       <p className="mt-2 max-w-sm text-sm text-muted">
-        {error.message.includes("TMDB") || error.message.includes("Supabase")
-          ? error.message
-          : "An unexpected error occurred. Please try again."}
+        We couldn&apos;t load this page. Please try again in a moment.
       </p>
-      <button onClick={reset} className="mt-6 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-black hover:bg-accent-bright">
-        Try again
-      </button>
+      <div className="mt-6 flex items-center gap-3">
+        <button onClick={reset} className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-black hover:bg-accent-bright">
+          Try again
+        </button>
+        <Link href="/" className="rounded-lg border border-surface-border px-5 py-2.5 text-sm font-semibold text-white hover:bg-surface-card">
+          Go home
+        </Link>
+      </div>
+      {error.digest && <p className="mt-6 text-xs text-muted-foreground">Error reference: {error.digest}</p>}
     </div>
   );
 }

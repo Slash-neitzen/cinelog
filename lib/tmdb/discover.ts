@@ -20,9 +20,11 @@ export async function discoverMovies(filters: DiscoverFilters): Promise<TMDBPagi
   if (filters.keywordIds?.length) params.with_keywords = filters.keywordIds.join(",");
   if (filters.withCast?.length) params.with_cast = filters.withCast.join(",");
   if (filters.withCrew?.length) params.with_crew = filters.withCrew.join(",");
+  if (filters.withPeople?.length) params.with_people = filters.withPeople.join(",");
+  if (filters.releaseDateLte) params["primary_release_date.lte"] = filters.releaseDateLte;
   if (filters.year) params.primary_release_year = filters.year;
   if (filters.yearFrom) params["primary_release_date.gte"] = `${filters.yearFrom}-01-01`;
-  if (filters.yearTo) params["primary_release_date.lte"] = `${filters.yearTo}-12-31`;
+  if (filters.yearTo && !filters.releaseDateLte) params["primary_release_date.lte"] = `${filters.yearTo}-12-31`;
   if (filters.language) params.with_original_language = filters.language;
   if (filters.minRating) params["vote_average.gte"] = filters.minRating;
   if (filters.maxRating) params["vote_average.lte"] = filters.maxRating;

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Check, Loader2 } from "lucide-react";
 import { posterUrl } from "@/lib/tmdb/images";
 import { cn } from "@/lib/utils/cn";
+import { useToast } from "@/components/ui/toast";
 import type { TMDBGenre, TMDBMovieSummary } from "@/types/tmdb";
 
 export default function OnboardingPage() {
@@ -15,6 +16,7 @@ export default function OnboardingPage() {
   const [movieResults, setMovieResults] = useState<TMDBMovieSummary[]>([]);
   const [selectedMovies, setSelectedMovies] = useState<TMDBMovieSummary[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
@@ -49,14 +51,16 @@ export default function OnboardingPage() {
   async function finish() {
     setSubmitting(true);
     try {
-      await fetch("/api/onboarding", {
+      const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ genreIds: selectedGenres, favoriteMovieIds: selectedMovies.map((m) => m.id) }),
       });
+      if (!res.ok) throw new Error();
       router.push("/");
       router.refresh();
-    } finally {
+    } catch {
+      toast("Couldn't save your preferences. Please try again.", "error");
       setSubmitting(false);
     }
   }

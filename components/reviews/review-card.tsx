@@ -61,9 +61,15 @@ export function ReviewCard({ review, isAuthenticated }: { review: ReviewData; is
   async function loadComments() {
     setShowComments((v) => !v);
     if (comments === null) {
-      const res = await fetch(`/api/comments?reviewId=${review.id}`);
-      const data = await res.json();
-      setComments(data.comments ?? []);
+      try {
+        const res = await fetch(`/api/comments?reviewId=${review.id}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        setComments(data.comments ?? []);
+      } catch {
+        setShowComments(false);
+        toast("Couldn't load comments", "error");
+      }
     }
   }
 
@@ -77,7 +83,7 @@ export function ReviewCard({ review, isAuthenticated }: { review: ReviewData; is
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ reviewId: review.id, body: commentText }),
       });
-      if (!res.ok) throw new Error((await res.json()).error);
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't post comment");
       const data = await res.json();
       setComments((prev) => [...(prev ?? []), data.comment]);
       setCommentText("");

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { ZodError } from "zod";
+import { TMDBError } from "@/lib/tmdb/client";
 
 export function jsonError(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
@@ -13,9 +14,18 @@ export function unauthorized() {
   return jsonError("You must be signed in to do that.", 401);
 }
 
+/**
+ * Turns an unexpected error into a response. The full error is logged on the
+ * server; users only ever see a short, friendly message (never raw TMDB or
+ * database error text).
+ */
 export async function handleRouteError(err: unknown) {
   if (err instanceof Error && err.message === "UNAUTHENTICATED") return unauthorized();
   console.error(err);
-  const message = err instanceof Error ? err.message : "Unexpected server error";
-  return jsonError(message, 500);
+  if (err instanceof TMDBError) {
+    if (err.status === 404) return jsonError("We couldn't find that movie.", 404);
+    if (err.status === 429) return jsonError("Movie data is busy right now. Please try again in a moment.", 503);
+    return jsonError("Movie data is temporarily unavailable. Please try again shortly.", 502);
+  }
+  return jsonError("Something went wrong. Please try again.", 500);
 }

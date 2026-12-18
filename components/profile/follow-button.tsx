@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, UserPlus, UserCheck } from "lucide-react";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
 
 export function FollowButton({
@@ -16,6 +17,7 @@ export function FollowButton({
 }) {
   const [following, setFollowing] = useState(initialFollowing);
   const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
   const router = useRouter();
 
   function toggle() {
@@ -36,6 +38,7 @@ export function FollowButton({
         router.refresh();
       } catch {
         setFollowing(!next);
+        toast(next ? "Couldn't follow. Please try again." : "Couldn't unfollow. Please try again.", "error");
       }
     });
   }

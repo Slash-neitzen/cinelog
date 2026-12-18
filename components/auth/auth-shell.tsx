@@ -13,7 +13,7 @@ export function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="relative -mx-4 -mt-6 flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden px-4 py-10 sm:-mx-6 md:-mt-6 lg:-mx-10">
+    <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-[calc(2.5rem+env(safe-area-inset-top))]">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(34,201,141,0.12),transparent_45%),radial-gradient(circle_at_80%_0%,rgba(34,201,141,0.08),transparent_40%)]" />
       <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-surface" />
       <div className="relative z-10 w-full max-w-sm">

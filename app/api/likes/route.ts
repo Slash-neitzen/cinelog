@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     const { reviewId } = await request.json();
     if (!reviewId) return NextResponse.json({ error: "reviewId required" }, { status: 400 });
 
-    const { error } = await supabase.from("likes").upsert({ user_id: user.id, review_id: reviewId }, { onConflict: "user_id,review_id" });
+    const { error } = await supabase.from("likes").upsert({ user_id: user.id, review_id: reviewId }, { onConflict: "user_id,review_id", ignoreDuplicates: true });
     if (error) throw error;
     return NextResponse.json({ ok: true });
   } catch (err) {

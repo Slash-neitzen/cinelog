@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
 
     if (favoriteMovieIds.length) {
       const movies = await getMoviesByIds(favoriteMovieIds);
-      await cacheMovies(supabase, movies);
+      await cacheMovies(movies);
       await supabase.from("favorite_movies").delete().eq("user_id", user.id);
       await supabase.from("favorite_movies").insert(
         favoriteMovieIds.map((id, i) => ({ user_id: user.id, movie_id: id, position: i }))

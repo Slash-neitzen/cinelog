@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getMovieDetails } from "@/lib/tmdb/movies";
-import { cacheMovie } from "@/lib/movies/cache";
+import { ensureMovieCached } from "@/lib/movies/cache";
 import { handleRouteError, unauthorized } from "@/lib/api/respond";
 
 export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
@@ -18,8 +17,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     const { data: list } = await supabase.from("lists").select("user_id").eq("id", params.id).single();
     if (!list || list.user_id !== user.id) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    const movie = await getMovieDetails(movieId).catch(() => null);
-    if (movie) await cacheMovie(supabase, movie);
+    if (!(await ensureMovieCached(movieId))) return NextResponse.json({ error: "We couldn't find that movie. Please try again." }, { status: 404 });
 
     const { count } = await supabase.from("list_items").select("id", { count: "exact", head: true }).eq("list_id", params.id);
 

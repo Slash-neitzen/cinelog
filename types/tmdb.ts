@@ -145,6 +145,10 @@ export interface DiscoverFilters {
   keywordIds?: number[];
   withCast?: number[];
   withCrew?: number[];
+  /** Cast or crew (TMDB with_people). */
+  withPeople?: number[];
+  /** Only films released on or before this date (YYYY-MM-DD). */
+  releaseDateLte?: string;
   voteCountGte?: number;
   voteCountLte?: number;
 }
