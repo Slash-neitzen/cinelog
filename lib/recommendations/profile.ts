@@ -13,12 +13,14 @@ export async function computeTasteProfile(
   supabase: SupabaseClient,
   userId: string
 ): Promise<TasteProfile> {
-  const [{ data: ratings }, { data: favGenres }, { data: watchlists }, { data: watchHistory }] =
+  const [{ data: ratings }, { data: favGenres }, { data: watchlists }, { data: watchHistory }, { data: favoriteMovies }] =
     await Promise.all([
       supabase.from("ratings").select("movie_id, rating").eq("user_id", userId),
       supabase.from("favorite_genres").select("genre_id, genre_name").eq("user_id", userId),
       supabase.from("watchlists").select("id").eq("user_id", userId).limit(1),
       supabase.from("watch_history").select("movie_id").eq("user_id", userId),
+      // Favorites picked at onboarding are films the user has already seen.
+      supabase.from("favorite_movies").select("movie_id").eq("user_id", userId),
     ]);
 
   const watchlistId = watchlists?.[0]?.id;
@@ -115,7 +117,9 @@ export async function computeTasteProfile(
     ratedMovieIds,
     likedMovieIds,
     dislikedMovieIds,
-    watchedIds: Array.from(new Set([...ratedMovieIds, ...(watchHistory ?? []).map((w) => w.movie_id)])),
+    watchedIds: Array.from(
+      new Set([...ratedMovieIds, ...(watchHistory ?? []).map((w) => w.movie_id), ...(favoriteMovies ?? []).map((f) => f.movie_id)])
+    ),
     watchlistIds: (watchlistItems ?? []).map((w) => w.movie_id),
     genreWeights,
     topGenreIds: [], // filled in by caller once TMDB genre list is available

@@ -13,43 +13,78 @@ interface RatingStarsProps {
 
 const SIZES = { sm: "h-3.5 w-3.5", md: "h-5 w-5", lg: "h-7 w-7" };
 
+/** Ratings go from 0.5 to 5 in half-star steps. */
 export function RatingStars({ value, onChange, size = "md", readOnly = false }: RatingStarsProps) {
   const [hover, setHover] = useState<number | null>(null);
-  const display = hover ?? value ?? 0;
+  const interactive = !readOnly && !!onChange;
+  const display = (interactive ? hover : null) ?? value ?? 0;
   const starClass = SIZES[size];
 
-  function handleInteraction(e: React.MouseEvent<HTMLDivElement>, star: number) {
-    if (readOnly || !onChange) return;
+  function valueAt(e: React.PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement>, star: number) {
     const rect = e.currentTarget.getBoundingClientRect();
-    const isHalf = e.clientX - rect.left < rect.width / 2;
-    return star - (isHalf ? 0.5 : 0);
+    return e.clientX - rect.left < rect.width / 2 ? star - 0.5 : star;
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (!interactive) return;
+    const current = value ?? 0;
+    let next: number | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") next = Math.min(5, current + 0.5);
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = Math.max(0.5, current - 0.5);
+    if (e.key === "Home") next = 0.5;
+    if (e.key === "End") next = 5;
+    if (/^[1-5]$/.test(e.key)) next = Number(e.key);
+    if (next !== null) {
+      e.preventDefault();
+      onChange?.(next);
+    }
+  }
+
+  const stars = [1, 2, 3, 4, 5].map((star) => {
+    const filled = display >= star;
+    const halfFilled = !filled && display >= star - 0.5;
+    return (
+      <span
+        key={star}
+        className={cn("relative", interactive && "touch-manipulation p-0.5")}
+        // Hover preview only for a real mouse: on touch screens a tap would
+        // otherwise leave a stuck preview behind.
+        onPointerMove={(e) => interactive && e.pointerType === "mouse" && setHover(valueAt(e, star))}
+        onClick={(e) => interactive && onChange?.(valueAt(e, star))}
+      >
+        <Star className={cn(starClass, "text-surface-border")} aria-hidden />
+        {(filled || halfFilled) && (
+          <span className={cn("absolute inset-0 overflow-hidden", interactive && "p-0.5")} style={{ width: filled ? "100%" : "50%" }}>
+            <Star className={cn(starClass, "fill-accent text-accent")} aria-hidden />
+          </span>
+        )}
+      </span>
+    );
+  });
+
+  if (!interactive) {
+    return (
+      <div className="flex items-center gap-0.5" role="img" aria-label={value ? `Rated ${value} out of 5` : "Not rated"}>
+        {stars}
+        {value !== null && <span className="ml-1.5 text-sm font-medium text-muted">{value.toFixed(1)}</span>}
+      </div>
+    );
   }
 
   return (
-    <div className={cn("flex items-center gap-0.5", !readOnly && "cursor-pointer")} role={readOnly ? undefined : "slider"} aria-label="Rating">
-      {[1, 2, 3, 4, 5].map((star) => {
-        const filled = display >= star;
-        const halfFilled = !filled && display >= star - 0.5;
-        return (
-          <div
-            key={star}
-            className="relative"
-            onMouseMove={(e) => !readOnly && setHover(handleInteraction(e, star) ?? null)}
-            onMouseLeave={() => setHover(null)}
-            onClick={(e) => {
-              const result = handleInteraction(e, star);
-              if (result !== undefined) onChange?.(result);
-            }}
-          >
-            <Star className={cn(starClass, "text-surface-border")} />
-            {(filled || halfFilled) && (
-              <div className="absolute inset-0 overflow-hidden" style={{ width: filled ? "100%" : "50%" }}>
-                <Star className={cn(starClass, "fill-accent text-accent")} />
-              </div>
-            )}
-          </div>
-        );
-      })}
+    <div
+      className="flex cursor-pointer select-none items-center gap-0.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      role="slider"
+      tabIndex={0}
+      aria-label="Your rating"
+      aria-valuemin={0.5}
+      aria-valuemax={5}
+      aria-valuenow={value ?? undefined}
+      aria-valuetext={value ? `${value} out of 5 stars` : "Not rated"}
+      onKeyDown={handleKeyDown}
+      onPointerLeave={() => setHover(null)}
+    >
+      {stars}
       {value !== null && <span className="ml-1.5 text-sm font-medium text-muted">{value.toFixed(1)}</span>}
     </div>
   );

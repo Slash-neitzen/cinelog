@@ -114,10 +114,10 @@ export function ReviewCard({ review, isAuthenticated }: { review: ReviewData; is
           </div>
           <p className="mt-1.5 whitespace-pre-wrap text-sm text-white/90">{review.body}</p>
           <div className="mt-3 flex items-center gap-4">
-            <button onClick={toggleLike} className={cn("flex items-center gap-1.5 text-xs font-medium", liked ? "text-accent-bright" : "text-muted hover:text-white")}>
+            <button onClick={toggleLike} aria-pressed={liked} aria-label={`${liked ? "Unlike" : "Like"} review (${likeCount} ${likeCount === 1 ? "like" : "likes"})`} className={cn("-my-1.5 flex min-h-[32px] items-center gap-1.5 text-xs font-medium", liked ? "text-accent-bright" : "text-muted hover:text-white")}>
               <Heart className={cn("h-3.5 w-3.5", liked && "fill-current")} /> {likeCount}
             </button>
-            <button onClick={loadComments} className="flex items-center gap-1.5 text-xs font-medium text-muted hover:text-white">
+            <button onClick={loadComments} aria-expanded={showComments} aria-label={`Comments (${comments?.length ?? review.commentCount})`} className="-my-1.5 flex min-h-[32px] items-center gap-1.5 text-xs font-medium text-muted hover:text-white">
               <MessageCircle className="h-3.5 w-3.5" /> {comments?.length ?? review.commentCount}
             </button>
           </div>

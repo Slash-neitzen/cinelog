@@ -81,8 +81,9 @@ function LoginForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Email</label>
+          <label htmlFor="login-email" className="mb-1.5 block text-sm font-medium text-white">Email</label>
           <input
+            id="login-email"
             autoComplete="email"
             autoCapitalize="none"
             inputMode="email"
@@ -96,12 +97,13 @@ function LoginForm() {
         </div>
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="block text-sm font-medium text-white">Password</label>
+            <label htmlFor="login-password" className="block text-sm font-medium text-white">Password</label>
             <Link href="/forgot-password" className="text-xs text-accent hover:text-accent-bright">
               Forgot password?
             </Link>
           </div>
           <input
+            id="login-password"
             autoComplete="current-password"
             type="password"
             required

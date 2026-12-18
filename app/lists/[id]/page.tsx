@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Lock, Globe } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
@@ -5,6 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 import { ListDetailView, type ListMovie } from "@/components/lists/list-detail-view";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import Link from "next/link";
+
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  // Row-level security hides other people's private lists, so they fall back to a neutral title.
+  const supabase = createClient();
+  const { data } = await supabase.from("lists").select("name").eq("id", params.id).maybeSingle();
+  return { title: data?.name ?? "List" };
+}
 
 export default async function ListDetailPage({ params }: { params: { id: string } }) {
   const supabase = createClient();

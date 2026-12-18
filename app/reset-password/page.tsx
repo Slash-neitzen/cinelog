@@ -47,8 +47,9 @@ export default function ResetPasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-white">New password</label>
+            <label htmlFor="resetpassword-new-password" className="mb-1.5 block text-sm font-medium text-white">New password</label>
             <input
+              id="resetpassword-new-password"
               autoComplete="new-password"
               type="password"
               required
@@ -58,8 +59,9 @@ export default function ResetPasswordPage() {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-white">Confirm new password</label>
+            <label htmlFor="resetpassword-confirm-new-password" className="mb-1.5 block text-sm font-medium text-white">Confirm new password</label>
             <input
+              id="resetpassword-confirm-new-password"
               autoComplete="new-password"
               type="password"
               required

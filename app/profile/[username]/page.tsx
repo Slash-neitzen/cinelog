@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,6 +18,13 @@ import { cn } from "@/lib/utils/cn";
 import { Film, MessageSquareOff, ListVideo, Heart } from "lucide-react";
 
 const TABS = ["activity", "reviews", "favorites", "lists", "stats"] as const;
+
+export async function generateMetadata({ params }: { params: { username: string } }): Promise<Metadata> {
+  const supabase = createClient();
+  const { data } = await supabase.from("profiles").select("username, full_name").eq("username", params.username.toLowerCase()).maybeSingle();
+  if (!data) return { title: "Profile not found" };
+  return { title: data.full_name ? `${data.full_name} (@${data.username})` : `@${data.username}` };
+}
 
 export default async function ProfilePage({
   params,

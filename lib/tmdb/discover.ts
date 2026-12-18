@@ -17,7 +17,7 @@ export async function discoverMovies(filters: DiscoverFilters): Promise<TMDBPagi
   if (filters.voteCountLte) params["vote_count.lte"] = filters.voteCountLte;
 
   if (filters.genreIds?.length) params.with_genres = filters.genreIds.join(",");
-  if (filters.keywordIds?.length) params.with_keywords = filters.keywordIds.join(",");
+  if (filters.keywordIds?.length) params.with_keywords = filters.keywordIds.join(filters.matchAnyKeyword ? "|" : ",");
   if (filters.withCast?.length) params.with_cast = filters.withCast.join(",");
   if (filters.withCrew?.length) params.with_crew = filters.withCrew.join(",");
   if (filters.withPeople?.length) params.with_people = filters.withPeople.join(",");

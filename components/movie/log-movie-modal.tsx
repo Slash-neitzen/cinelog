@@ -59,8 +59,9 @@ export function LogMovieModal({ open, onClose, movieId, movieTitle }: LogMovieMo
     <Modal open={open} onClose={onClose} title={`Log "${movieTitle}"`}>
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Watched date</label>
+          <label htmlFor="log-watched-date" className="mb-1.5 block text-sm font-medium text-white">Watched date</label>
           <input
+            id="log-watched-date"
             type="date"
             required
             max={todayISO()}
@@ -71,13 +72,14 @@ export function LogMovieModal({ open, onClose, movieId, movieTitle }: LogMovieMo
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Your rating</label>
+          <p className="mb-1.5 block text-sm font-medium text-white">Your rating</p>
           <RatingStars value={rating} onChange={setRating} size="lg" />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Review (optional)</label>
+          <label htmlFor="log-review" className="mb-1.5 block text-sm font-medium text-white">Review (optional)</label>
           <textarea
+            id="log-review"
             value={review}
             onChange={(e) => setReview(e.target.value)}
             rows={4}

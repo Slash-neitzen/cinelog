@@ -7,3 +7,8 @@ node_modules
 .DS_Store
 tsconfig.tsbuildinfo
 .claude/
+.supabase-token
+.supabase-db-password
+.tmdb-token
+.test-accounts.local
+supabase/.temp/

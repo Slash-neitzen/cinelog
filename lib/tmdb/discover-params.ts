@@ -36,10 +36,12 @@ export function discoverFiltersFromParams(get: (key: string) => string | null | 
       break;
     case "newest":
       // Only films that are already out, newest first.
-      Object.assign(filters, { sortBy: "primary_release_date.desc", releaseDateLte: today });
+      Object.assign(filters, { sortBy: "primary_release_date.desc", releaseDateLte: today, voteCountGte: 5 });
       break;
     case "title":
-      filters.sortBy = "original_title.asc";
+      // A-Z by English title; the vote floor keeps out thousands of obscure
+      // entries whose titles start with symbols or numbers.
+      Object.assign(filters, { sortBy: "title.asc", voteCountGte: 200 });
       break;
   }
 

@@ -36,8 +36,9 @@ export default function NewListPage() {
       <h1 className="text-2xl font-bold text-white">Create a new list</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Name</label>
+          <label htmlFor="list-name" className="mb-1.5 block text-sm font-medium text-white">Name</label>
           <input
+            id="list-name"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -46,8 +47,9 @@ export default function NewListPage() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Description</label>
+          <label htmlFor="list-description" className="mb-1.5 block text-sm font-medium text-white">Description</label>
           <textarea
+            id="list-description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
@@ -56,7 +58,7 @@ export default function NewListPage() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Visibility</label>
+          <p className="mb-1.5 block text-sm font-medium text-white">Visibility</p>
           <div className="flex gap-2">
             {(["public", "private"] as const).map((v) => (
               <button

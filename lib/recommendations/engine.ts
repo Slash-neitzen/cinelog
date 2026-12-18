@@ -299,11 +299,16 @@ async function sameActor(profile: TasteProfile, referenceMovieId: number | undef
 async function similarThemes(referenceMovieId: number | undefined, excludeIds: Set<number>): Promise<RecommendationResult> {
   if (!referenceMovieId) return { movies: [], note: "Open a movie to see theme-based picks." };
   const details = await getMovieDetails(referenceMovieId).catch(() => null);
-  const keywordIds = details?.keywords?.keywords.slice(0, 5).map((k) => k.id) ?? [];
+  const keywordIds = details?.keywords?.keywords.slice(0, 8).map((k) => k.id) ?? [];
   if (keywordIds.length === 0) return { movies: [], note: "No thematic keyword data available for this movie." };
-  const result = await discoverMovies({ keywordIds, sortBy: "vote_average.desc" });
+  // Any of the keywords (a film rarely shares them all), but also the movie's
+  // two main genres, so a single shared keyword like "dream" can't pull in
+  // an unrelated film. Best-rated first.
+  const genreIds = details?.genres.slice(0, 2).map((g) => g.id);
+  const result = await discoverMovies({ keywordIds, matchAnyKeyword: true, genreIds, sortBy: "vote_average.desc", voteCountGte: 300 });
+  const exclude = new Set([...Array.from(excludeIds), referenceMovieId]);
   return {
-    movies: toRecommended(result.results, excludeIds, () => `Shares themes with ${details?.title ?? "this movie"}.`),
+    movies: toRecommended(result.results, exclude, () => `Shares themes with ${details?.title ?? "this movie"}.`),
   };
 }
 

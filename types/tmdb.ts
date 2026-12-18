@@ -143,6 +143,8 @@ export interface DiscoverFilters {
   sortBy?: string;
   page?: number;
   keywordIds?: number[];
+  /** Match movies with any of the keywords instead of all of them. */
+  matchAnyKeyword?: boolean;
   withCast?: number[];
   withCrew?: number[];
   /** Cast or crew (TMDB with_people). */

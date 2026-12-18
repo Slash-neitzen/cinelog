@@ -107,8 +107,9 @@ export default function SignupPage() {
         {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
         {info && <p className="rounded-lg bg-accent-muted px-3 py-2 text-sm text-accent-bright">{info}</p>}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Full name</label>
+          <label htmlFor="signup-full-name" className="mb-1.5 block text-sm font-medium text-white">Full name</label>
           <input
+            id="signup-full-name"
             autoComplete="name"
             required
             value={fullName}
@@ -118,8 +119,9 @@ export default function SignupPage() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Username</label>
+          <label htmlFor="signup-username" className="mb-1.5 block text-sm font-medium text-white">Username</label>
           <input
+            id="signup-username"
             autoComplete="username"
             autoCapitalize="none"
             autoCorrect="off"
@@ -132,8 +134,9 @@ export default function SignupPage() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Email</label>
+          <label htmlFor="signup-email" className="mb-1.5 block text-sm font-medium text-white">Email</label>
           <input
+            id="signup-email"
             autoComplete="email"
             autoCapitalize="none"
             inputMode="email"
@@ -146,8 +149,9 @@ export default function SignupPage() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Password</label>
+          <label htmlFor="signup-password" className="mb-1.5 block text-sm font-medium text-white">Password</label>
           <input
+            id="signup-password"
             autoComplete="new-password"
             type="password"
             required
@@ -157,8 +161,9 @@ export default function SignupPage() {
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-white">Confirm password</label>
+          <label htmlFor="signup-confirm-password" className="mb-1.5 block text-sm font-medium text-white">Confirm password</label>
           <input
+            id="signup-confirm-password"
             autoComplete="new-password"
             type="password"
             required

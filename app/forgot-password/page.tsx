@@ -46,8 +46,9 @@ export default function ForgotPasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-white">Email</label>
+            <label htmlFor="forgotpassword-email" className="mb-1.5 block text-sm font-medium text-white">Email</label>
             <input
+              id="forgotpassword-email"
               autoComplete="email"
               autoCapitalize="none"
               inputMode="email"

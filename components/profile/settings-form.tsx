@@ -43,16 +43,18 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </div>
       </div>
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-white">Full name</label>
+        <label htmlFor="profile-full-name" className="mb-1.5 block text-sm font-medium text-white">Full name</label>
         <input
+          id="profile-full-name"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           className="w-full rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
         />
       </div>
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-white">Bio</label>
+        <label htmlFor="profile-bio" className="mb-1.5 block text-sm font-medium text-white">Bio</label>
         <textarea
+          id="profile-bio"
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           rows={4}
