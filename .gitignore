@@ -12,3 +12,4 @@ tsconfig.tsbuildinfo
 .tmdb-token
 .test-accounts.local
 supabase/.temp/
+.google-oauth
