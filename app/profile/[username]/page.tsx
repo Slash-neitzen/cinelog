@@ -11,7 +11,7 @@ import { UserAvatar } from "@/components/profile/user-avatar";
 import { FollowButton } from "@/components/profile/follow-button";
 import { ActivityCard } from "@/components/profile/activity-card";
 import { ReviewCard, type ReviewData } from "@/components/reviews/review-card";
-import { ListCard, type ListCardData } from "@/components/lists/list-card";
+import { ListCard, listPosterPaths, type ListCardData } from "@/components/lists/list-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { posterUrl, releaseYear } from "@/lib/tmdb/images";
 import { cn } from "@/lib/utils/cn";
@@ -65,14 +65,14 @@ export default async function ProfilePage({
         <div className="flex items-center gap-4">
           <UserAvatar src={profile.avatar_url} name={profile.full_name || profile.username} size="xl" />
           <div>
-            <h1 className="text-xl font-bold text-white">{profile.full_name || profile.username}</h1>
+            <h1 className="text-xl font-semibold text-white">{profile.full_name || profile.username}</h1>
             <p className="text-sm text-muted">@{profile.username}</p>
             {profile.bio && <p className="mt-1 max-w-md text-sm text-white/80">{profile.bio}</p>}
           </div>
         </div>
         {isOwnProfile ? (
           <Link href="/settings" className="flex items-center gap-2 rounded-lg border border-surface-border px-4 py-2 text-sm font-semibold text-white hover:bg-surface-card">
-            <Settings className="h-4 w-4" /> Edit Profile
+            <Settings className="h-4 w-4" /> Edit profile
           </Link>
         ) : (
           <FollowButton targetUserId={profile.id} initialFollowing={!!isFollowingRow} isAuthenticated={!!session} />
@@ -87,8 +87,8 @@ export default async function ProfilePage({
           ["Followers", followerCount ?? 0],
           ["Following", followingCount ?? 0],
         ].map(([label, value]) => (
-          <div key={label as string} className="rounded-xl border border-surface-border bg-surface-card/60 p-3 text-center">
-            <p className="text-lg font-bold text-white">{value}</p>
+          <div key={label as string} className="rounded-lg border border-white/[0.07] bg-surface-card/60 p-3 text-center">
+            <p className="text-lg font-semibold text-white">{value}</p>
             <p className="text-xs text-muted">{label}</p>
           </div>
         ))}
@@ -176,7 +176,7 @@ async function FavoritesTab({ userId }: { userId: string }) {
       {genres && genres.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2">
           {genres.map((g) => (
-            <span key={g.genre_name} className="flex items-center gap-1 rounded-full bg-accent-muted px-3 py-1 text-xs font-medium text-accent-bright">
+            <span key={g.genre_name} className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
               <Heart className="h-3 w-3 fill-current" /> {g.genre_name}
             </span>
           ))}
@@ -203,7 +203,7 @@ async function FavoritesTab({ userId }: { userId: string }) {
 
 async function ListsTab({ userId, username, isOwnProfile }: { userId: string; username: string; isOwnProfile: boolean }) {
   const supabase = createClient();
-  let query = supabase.from("lists").select("*, profiles(username), list_items(count)").eq("user_id", userId).order("updated_at", { ascending: false });
+  let query = supabase.from("lists").select("*, profiles(username), list_items(count), posters:list_items(position, movies(poster_path))").eq("user_id", userId).order("updated_at", { ascending: false });
   if (!isOwnProfile) query = query.eq("visibility", "public");
   const { data } = await query;
 
@@ -215,6 +215,7 @@ async function ListsTab({ userId, username, isOwnProfile }: { userId: string; us
     coverImageUrl: l.cover_image_url,
     itemCount: l.list_items?.[0]?.count ?? 0,
     ownerUsername: username,
+    posterPaths: listPosterPaths(l),
   }));
 
   if (lists.length === 0) return <EmptyState icon={ListVideo} title="No lists yet" />;
@@ -245,7 +246,7 @@ async function StatsTab({ userId }: { userId: string }) {
             <span className="text-muted">{percent}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-surface-card">
-            <div className="h-full rounded-full bg-gradient-to-r from-accent-dim to-accent-bright" style={{ width: `${percent}%` }} />
+            <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
           </div>
         </div>
       ))}

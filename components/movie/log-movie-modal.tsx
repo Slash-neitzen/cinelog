@@ -59,7 +59,7 @@ export function LogMovieModal({ open, onClose, movieId, movieTitle }: LogMovieMo
     <Modal open={open} onClose={onClose} title={`Log "${movieTitle}"`}>
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label htmlFor="log-watched-date" className="mb-1.5 block text-sm font-medium text-white">Watched date</label>
+          <label htmlFor="log-watched-date" className="mb-2 block text-[13px] font-medium text-white/80">Watched date</label>
           <input
             id="log-watched-date"
             type="date"
@@ -72,12 +72,12 @@ export function LogMovieModal({ open, onClose, movieId, movieTitle }: LogMovieMo
         </div>
 
         <div>
-          <p className="mb-1.5 block text-sm font-medium text-white">Your rating</p>
+          <p className="mb-2 block text-[13px] font-medium text-white/80">Your rating</p>
           <RatingStars value={rating} onChange={setRating} size="lg" />
         </div>
 
         <div>
-          <label htmlFor="log-review" className="mb-1.5 block text-sm font-medium text-white">Review (optional)</label>
+          <label htmlFor="log-review" className="mb-2 block text-[13px] font-medium text-white/80">Review (optional)</label>
           <textarea
             id="log-review"
             value={review}
@@ -114,7 +114,7 @@ export function LogMovieModal({ open, onClose, movieId, movieTitle }: LogMovieMo
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           Save log

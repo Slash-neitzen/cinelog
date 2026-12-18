@@ -79,15 +79,15 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
     <div className="mt-6">
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <select className={selectClass} value={filter} onChange={(e) => setFilter(e.target.value as FilterKey)}>
-          <option value="all">All Movies</option>
+          <option value="all">All films</option>
           <option value="watched">Watched</option>
-          <option value="unwatched">Not Watched</option>
+          <option value="unwatched">Not watched</option>
         </select>
         <select className={selectClass} value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-          <option value="added">Recently Added</option>
+          <option value="added">Recently added</option>
           <option value="title">Title A-Z</option>
-          <option value="rating">Highest Rated</option>
-          <option value="year">Newest Release</option>
+          <option value="rating">Highest rated</option>
+          <option value="year">Newest release</option>
         </select>
       </div>
 
@@ -97,7 +97,7 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
           title="Your watchlist is empty"
           description="Browse movies and tap the bookmark icon to save them here."
           action={
-            <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-bright">
+            <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dim">
               Discover movies
             </Link>
           }

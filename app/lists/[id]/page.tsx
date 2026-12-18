@@ -43,7 +43,7 @@ export default async function ListDetailPage({ params }: { params: { id: string 
       <div className="mb-6 flex items-center justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-white">{list.name}</h1>
+            <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">{list.name}</h1>
             {list.visibility === "private" ? (
               <Lock className="h-4 w-4 text-muted" />
             ) : (

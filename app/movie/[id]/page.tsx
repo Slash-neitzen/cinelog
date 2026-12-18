@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Star, Clock, Calendar, Globe2 } from "lucide-react";
+import { Star, Clock, Calendar, Globe2, Popcorn } from "lucide-react";
 import { getMovieDetails } from "@/lib/tmdb/movies";
 import { getSimilarAndRecommended } from "@/lib/tmdb/recommendations";
 import { backdropUrl, formatRuntime, posterUrl, releaseYear } from "@/lib/tmdb/images";
@@ -20,16 +20,16 @@ import { ReviewCard, type ReviewData } from "@/components/reviews/review-card";
 import { RecommendationCard } from "@/components/recommendations/recommendation-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SetupNotice } from "@/components/ui/setup-notice";
-import { MessageSquareOff, Sparkles } from "lucide-react";
+import { MessageSquareOff } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 const TABS = [
   { key: "overview", label: "Overview" },
-  { key: "cast", label: "Cast & Crew" },
+  { key: "cast", label: "Cast & crew" },
   { key: "reviews", label: "Reviews" },
-  { key: "similar", label: "Similar Movies" },
-  { key: "ai", label: "AI Recommendations" },
-  { key: "watch", label: "Where to Watch" },
+  { key: "similar", label: "Similar films" },
+  { key: "ai", label: "For you" },
+  { key: "watch", label: "Where to watch" },
 ];
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
@@ -103,19 +103,21 @@ export default async function MovieDetailsPage({
   return (
     <div>
       <div className="relative -mx-4 -mt-6 overflow-hidden sm:-mx-6 lg:-mx-10">
-        {backdrop && <Image src={backdrop} alt={movie.title} fill priority className="object-cover" sizes="100vw" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/20" />
-        <div className="relative px-4 pb-8 pt-24 sm:px-6 lg:px-10">
-          <div className="flex flex-col gap-6 sm:flex-row">
+        {backdrop && <Image src={backdrop} alt="" fill priority className="object-cover object-[center_25%]" sizes="100vw" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
+        <div className="relative px-4 pb-10 pt-28 sm:px-6 lg:px-10 lg:pt-36">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:gap-8">
             {poster && (
-              <div className="relative hidden h-64 w-44 shrink-0 overflow-hidden rounded-xl shadow-card ring-1 ring-white/10 sm:block">
-                <Image src={poster} alt={movie.title} fill className="object-cover" />
+              <div className="relative hidden aspect-[2/3] w-44 shrink-0 overflow-hidden rounded-md shadow-[0_24px_48px_-16px_rgba(0,0,0,0.8)] ring-1 ring-white/10 sm:block lg:w-52">
+                <Image src={poster} alt={`${movie.title} poster`} fill priority sizes="208px" className="object-cover" />
               </div>
             )}
             <div className="flex-1" id="overview">
-              <h1 className="text-balance text-3xl font-bold text-white sm:text-4xl">{movie.title}</h1>
-              {movie.tagline && <p className="mt-1 italic text-muted">{movie.tagline}</p>}
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+              <h1 className="text-balance text-[34px] font-semibold leading-[1.05] text-white sm:text-5xl">{movie.title}</h1>
+              {movie.tagline && <p className="mt-2 text-[15px] text-white/55">{movie.tagline}</p>}
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/65">
                 <span className="flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5" /> {releaseYear(movie.release_date)}
                 </span>
@@ -127,19 +129,19 @@ export default async function MovieDetailsPage({
                 <span className="flex items-center gap-1">
                   <Globe2 className="h-3.5 w-3.5" /> {movie.original_language.toUpperCase()}
                 </span>
-                <span className="flex items-center gap-1 font-semibold text-accent-bright">
-                  <Star className="h-3.5 w-3.5 fill-current" /> {movie.vote_average.toFixed(1)}/10
-                  <span className="font-normal text-muted">({movie.vote_count.toLocaleString()})</span>
+                <span className="flex items-center gap-1 font-semibold tabular-nums text-white">
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {movie.vote_average.toFixed(1)}
+                  <span className="font-normal text-white/45">({movie.vote_count.toLocaleString()})</span>
                 </span>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {movie.genres.map((g) => (
-                  <span key={g.id} className="rounded-full bg-white/10 px-3 py-1 text-xs text-white">
+                  <span key={g.id} className="rounded border border-white/15 px-2 py-0.5 text-xs text-white/75">
                     {g.name}
                   </span>
                 ))}
               </div>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">{movie.overview}</p>
+              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/75">{movie.overview}</p>
 
               <div className="mt-6">
                 <MovieActions
@@ -162,15 +164,16 @@ export default async function MovieDetailsPage({
         </div>
       </div>
 
-      <div className="mt-6 flex gap-1 overflow-x-auto border-b border-surface-border">
+      <div className="scrollbar-none mt-2 flex gap-6 overflow-x-auto border-b border-white/[0.07]">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={`/movie/${movie.id}?tab=${t.key}`}
             scroll={false}
+            aria-current={tab === t.key ? "page" : undefined}
             className={cn(
-              "whitespace-nowrap px-4 py-2.5 text-sm font-medium",
-              tab === t.key ? "border-b-2 border-accent text-white" : "text-muted hover:text-white"
+              "-mb-px whitespace-nowrap border-b-2 py-3 text-sm font-medium transition-colors",
+              tab === t.key ? "border-accent text-white" : "border-transparent text-white/50 hover:text-white"
             )}
           >
             {t.label}
@@ -178,7 +181,7 @@ export default async function MovieDetailsPage({
         ))}
       </div>
 
-      <div className="py-6">
+      <div className="py-8">
         {tab === "overview" && <OverviewTab movie={movie} director={director?.name} writers={writers.map((w) => w.name)} />}
         {tab === "cast" && <CastCarousel cast={movie.credits?.cast ?? []} />}
         {tab === "reviews" && <ReviewsTab movieId={movie.id} isAuthenticated={!!session} userId={session?.userId} userRating={userRating} />}
@@ -195,32 +198,32 @@ function OverviewTab({ movie, director, writers }: { movie: Awaited<ReturnType<t
     <div className="grid gap-8 sm:grid-cols-3">
       <div className="space-y-4 sm:col-span-2">
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Director</h3>
-          <p className="text-white">{director ?? "Unknown"}</p>
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Director</h3>
+          <p className="mt-1 text-[15px] text-white/90">{director ?? "Unknown"}</p>
         </div>
         {writers.length > 0 && (
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Writers</h3>
-            <p className="text-white">{writers.join(", ")}</p>
+            <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Writers</h3>
+            <p className="mt-1 text-[15px] text-white/90">{writers.join(", ")}</p>
           </div>
         )}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Top Cast</h3>
-          <p className="text-white">{(movie.credits?.cast ?? []).slice(0, 5).map((c) => c.name).join(", ") || "N/A"}</p>
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Top cast</h3>
+          <p className="mt-1 text-[15px] text-white/90">{(movie.credits?.cast ?? []).slice(0, 5).map((c) => c.name).join(", ") || "N/A"}</p>
         </div>
       </div>
       <div className="space-y-4">
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Production</h3>
-          <p className="text-white">{movie.production_companies.map((c) => c.name).slice(0, 3).join(", ") || "N/A"}</p>
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Production</h3>
+          <p className="mt-1 text-[15px] text-white/90">{movie.production_companies.map((c) => c.name).slice(0, 3).join(", ") || "N/A"}</p>
         </div>
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Languages</h3>
-          <p className="text-white">{movie.spoken_languages.map((l) => l.english_name).join(", ") || "N/A"}</p>
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Languages</h3>
+          <p className="mt-1 text-[15px] text-white/90">{movie.spoken_languages.map((l) => l.english_name).join(", ") || "N/A"}</p>
         </div>
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Status</h3>
-          <p className="text-white">{movie.status}</p>
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Status</h3>
+          <p className="mt-1 text-[15px] text-white/90">{movie.status}</p>
         </div>
       </div>
     </div>
@@ -310,7 +313,7 @@ async function AITab({
     const watchlistIds = new Set<number>();
 
     if (combined.length === 0) {
-      return <EmptyState icon={Sparkles} title="Not enough data yet" description="Rate a few more movies to unlock richer AI recommendations." />;
+      return <EmptyState icon={Popcorn} title="Not enough data yet" description="Rate a few more films and this tab gets more personal." />;
     }
     return (
       <div className="grid gap-3 sm:grid-cols-2">
@@ -328,7 +331,7 @@ async function AITab({
         <RecommendationCard
           key={movie.id}
           movie={movie}
-          explanation="Shares genres with this movie. Log in for personalized, taste-based AI recommendations."
+          explanation="Shares genres with this movie. Log in for picks based on your own ratings."
           isAuthenticated={isAuthenticated}
           inWatchlist={false}
         />

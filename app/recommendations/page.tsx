@@ -8,13 +8,13 @@ import { AIChat } from "@/components/recommendations/ai-chat";
 import { createClient } from "@/lib/supabase/client";
 
 const TABS = [
-  { key: "for_you", label: "For You" },
-  { key: "similar_taste", label: "Similar Taste" },
-  { key: "mood", label: "Based on Mood" },
-  { key: "taste", label: "Based on Your Taste" },
-  { key: "hidden_gems", label: "Hidden Gems" },
-  { key: "new_releases", label: "New Releases" },
-  { key: "ai", label: "Ask AI" },
+  { key: "for_you", label: "For you" },
+  { key: "similar_taste", label: "Similar taste" },
+  { key: "mood", label: "By mood" },
+  { key: "taste", label: "Your taste" },
+  { key: "hidden_gems", label: "Hidden gems" },
+  { key: "new_releases", label: "New releases" },
+  { key: "ai", label: "Ask" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -30,17 +30,19 @@ export default function RecommendationsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-white">Recommendations</h1>
-      <p className="mt-1 text-sm text-muted">Personalized picks built from your ratings, watch history, and taste profile.</p>
+      <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">For you</h1>
+      <p className="mt-1 text-sm text-muted">Picks built from your ratings, your watch history and the genres you come back to.</p>
 
-      <div className="mt-6 flex gap-1 overflow-x-auto border-b border-surface-border">
+      <div role="tablist" className="scrollbar-none mt-6 flex gap-6 overflow-x-auto border-b border-white/[0.07]">
         {TABS.map((t) => (
           <button
             key={t.key}
+            role="tab"
+            aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
             className={cn(
-              "whitespace-nowrap px-4 py-2.5 text-sm font-medium",
-              tab === t.key ? "border-b-2 border-accent text-white" : "text-muted hover:text-white"
+              "-mb-px whitespace-nowrap border-b-2 py-3 text-sm font-medium transition-colors",
+              tab === t.key ? "border-accent text-white" : "border-transparent text-white/50 hover:text-white"
             )}
           >
             {t.label}

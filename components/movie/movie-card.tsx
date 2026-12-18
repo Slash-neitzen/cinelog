@@ -24,14 +24,14 @@ export function MovieCard({ movie, isAuthenticated = false, inWatchlist = false,
       href={`/movie/${movie.id}`}
       className={cn("group block w-full focus-visible:outline-none", className)}
     >
-      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-surface-card shadow-card ring-1 ring-surface-border transition duration-300 group-hover:-translate-y-1 group-hover:ring-accent/50 group-hover:shadow-glow">
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-surface-card ring-1 ring-inset ring-white/[0.06] transition duration-300 group-hover:ring-white/25">
         {poster ? (
           <Image
             src={poster}
             alt={movie.title}
             fill
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 16vw"
-            className="object-cover transition duration-300 group-hover:scale-105"
+            className="object-cover transition duration-500 group-hover:scale-[1.03]"
             priority={priority}
           />
         ) : (
@@ -54,17 +54,16 @@ export function MovieCard({ movie, isAuthenticated = false, inWatchlist = false,
             variant="icon"
           />
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent" />
-        {typeof movie.vote_average === "number" && movie.vote_average > 0 && (
-          <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-semibold text-accent-bright backdrop-blur">
-            <Star className="h-3 w-3 fill-current" />
+                {typeof movie.vote_average === "number" && movie.vote_average > 0 && (
+          <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white backdrop-blur">
+            <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
             {movie.vote_average.toFixed(1)}
           </div>
         )}
       </div>
-      <div className="mt-2 space-y-0.5">
-        <h3 className="line-clamp-1 text-sm font-medium text-white group-hover:text-accent-bright">{movie.title}</h3>
-        <p className="text-xs text-muted">
+      <div className="mt-2.5 space-y-0.5">
+        <h3 className="line-clamp-1 text-[13.5px] font-medium text-white/90 group-hover:text-white">{movie.title}</h3>
+        <p className="text-xs text-white/45">
           {releaseYear(movie.release_date)}
           {movie.genreNames?.length ? ` · ${movie.genreNames.slice(0, 1).join("")}` : ""}
         </p>

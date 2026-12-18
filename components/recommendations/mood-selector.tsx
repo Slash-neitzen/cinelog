@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Popcorn } from "lucide-react";
 import { RecommendationCard } from "./recommendation-card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Sparkles } from "lucide-react";
 import type { TMDBMovieSummary } from "@/types/tmdb";
 
 const MOODS = [
@@ -20,12 +19,12 @@ const MOODS = [
 
 const GENRES = ["Any", "Action", "Comedy", "Drama", "Horror", "Romance", "Science Fiction", "Thriller", "Animation"];
 const DURATIONS = [
-  { label: "Any Duration", value: "" },
+  { label: "Any length", value: "" },
   { label: "Under 90 min", value: "90" },
   { label: "Under 2 hours", value: "120" },
 ];
 const LANGUAGES = [
-  { label: "Any Language", value: "" },
+  { label: "Any language", value: "" },
   { label: "English", value: "en" },
   { label: "Korean", value: "ko" },
   { label: "Japanese", value: "ja" },
@@ -67,7 +66,7 @@ export function MoodSelector({ isAuthenticated }: { isAuthenticated: boolean }) 
   }
 
   if (!isAuthenticated) {
-    return <EmptyState icon={Sparkles} title="Log in for mood-based recommendations" description="Sign in to get personalized picks for tonight." />;
+    return <EmptyState icon={Popcorn} title="Log in for mood-based recommendations" description="Sign in to get personalized picks for tonight." />;
   }
 
   return (
@@ -81,7 +80,7 @@ export function MoodSelector({ isAuthenticated }: { isAuthenticated: boolean }) 
             key={m.key}
             onClick={() => setMood(m.key)}
             className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 transition ${
-              mood === m.key ? "border-accent bg-accent-muted" : "border-surface-border bg-surface-card hover:border-accent/40"
+              mood === m.key ? "border-white/60 bg-white/[0.07]" : "border-surface-border bg-surface-card hover:border-white/25"
             }`}
           >
             <span className="text-2xl">{m.emoji}</span>
@@ -117,7 +116,7 @@ export function MoodSelector({ isAuthenticated }: { isAuthenticated: boolean }) 
       <button
         onClick={getRecommendations}
         disabled={!mood || loading}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-50 sm:w-auto sm:px-8"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-50 sm:w-auto sm:px-8"
       >
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}
         Get Recommendations
@@ -126,7 +125,7 @@ export function MoodSelector({ isAuthenticated }: { isAuthenticated: boolean }) 
       {results && (
         <div className="mt-8">
           {results.length === 0 ? (
-            <EmptyState icon={Sparkles} title="No matches found" description="Try a different mood or loosen your filters." />
+            <EmptyState icon={Popcorn} title="No matches found" description="Try a different mood or loosen your filters." />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {results.map((r) => (

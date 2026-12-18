@@ -153,4 +153,6 @@ export interface DiscoverFilters {
   releaseDateLte?: string;
   voteCountGte?: number;
   voteCountLte?: number;
+  /** Leave out films in any of these genres. */
+  withoutGenreIds?: number[];
 }

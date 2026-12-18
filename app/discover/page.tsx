@@ -65,7 +65,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Rec
           />
         </form>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold text-white">{heading}</h1>
+          <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">{heading}</h1>
           {(q || personName) && (
             <Link
               href={`/discover${tab !== "movies" ? `?type=${tab}` : ""}`}
@@ -142,7 +142,7 @@ async function TVTab({ q }: { q: string }) {
           className="group block"
           title="Opens on TMDB -- TV show pages aren't tracked in CineLog yet"
         >
-          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-surface-card ring-1 ring-surface-border transition group-hover:ring-accent/50">
+          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-surface-card ring-1 ring-surface-border transition group-hover:ring-white/40/50">
             {posterUrl(show.poster_path) ? (
               <Image src={posterUrl(show.poster_path)!} alt={show.name} fill className="object-cover transition group-hover:scale-105" sizes="16vw" />
             ) : (
@@ -171,7 +171,7 @@ async function PeopleTab({ q }: { q: string }) {
           href={`/discover?person=${person.id}&name=${encodeURIComponent(person.name)}`}
           className="group text-center"
         >
-          <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full bg-surface-card ring-1 ring-surface-border transition group-hover:ring-accent">
+          <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full bg-surface-card ring-1 ring-surface-border transition group-hover:ring-white/40">
             {profileUrl(person.profile_path) ? (
               <Image src={profileUrl(person.profile_path)!} alt={person.name} fill sizes="80px" className="object-cover" />
             ) : (

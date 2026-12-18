@@ -49,7 +49,7 @@ export function FollowButton({
       disabled={isPending}
       className={cn(
         "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition",
-        following ? "bg-surface-card text-white hover:bg-surface-border" : "bg-accent text-white hover:bg-accent-bright"
+        following ? "bg-surface-card text-white hover:bg-surface-border" : "bg-accent text-white hover:bg-accent-dim"
       )}
     >
       {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : following ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}

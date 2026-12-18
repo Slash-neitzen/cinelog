@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Loader2, Send, Sparkles } from "lucide-react";
+import { Loader2, Send, MessageSquareText } from "lucide-react";
 import { RecommendationCard } from "./recommendation-card";
 import type { TMDBMovieSummary } from "@/types/tmdb";
 
@@ -63,16 +63,16 @@ export function AIChat({ isAuthenticated }: { isAuthenticated: boolean }) {
 
   if (!isAuthenticated) {
     return (
-      <div className="rounded-2xl border border-surface-border bg-surface-card/60 p-8 text-center">
-        <Sparkles className="mx-auto h-8 w-8 text-accent-bright" />
-        <h3 className="mt-3 font-semibold text-white">Log in to chat with the movie assistant</h3>
-        <p className="mt-1 text-sm text-muted">Get conversational, personalized picks grounded in real TMDB data.</p>
+      <div className="rounded-lg border border-white/[0.07] bg-surface-card/60 p-8 text-center">
+        <MessageSquareText className="mx-auto h-7 w-7 text-white/40" strokeWidth={1.6} />
+        <h3 className="mt-3 font-semibold text-white">Log in to ask for recommendations</h3>
+        <p className="mt-1 text-sm text-muted">Describe what you are in the mood for and get real films back.</p>
       </div>
     );
   }
 
   return (
-    <div className="flex h-[600px] flex-col rounded-2xl border border-surface-border bg-surface-card/60">
+    <div className="flex h-[600px] flex-col rounded-lg border border-white/[0.07] bg-surface-card/60">
       <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.map((m) => (
           <div key={m.id} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
@@ -103,7 +103,7 @@ export function AIChat({ isAuthenticated }: { isAuthenticated: boolean }) {
       {messages.length <= 1 && (
         <div className="flex flex-wrap gap-2 border-t border-surface-border p-3">
           {SUGGESTIONS.map((s) => (
-            <button key={s} onClick={() => send(s)} className="rounded-full border border-surface-border px-3 py-1.5 text-xs text-muted hover:text-white">
+            <button key={s} onClick={() => send(s)} className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-white/60 transition hover:border-white/25 hover:text-white">
               {s}
             </button>
           ))}
@@ -126,7 +126,7 @@ export function AIChat({ isAuthenticated }: { isAuthenticated: boolean }) {
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent-bright disabled:opacity-50"
+          className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent-dim disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
         </button>

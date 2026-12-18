@@ -33,10 +33,10 @@ export default function NewListPage() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-bold text-white">Create a new list</h1>
+      <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">Create a new list</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label htmlFor="list-name" className="mb-1.5 block text-sm font-medium text-white">Name</label>
+          <label htmlFor="list-name" className="mb-2 block text-[13px] font-medium text-white/80">Name</label>
           <input
             id="list-name"
             required
@@ -47,7 +47,7 @@ export default function NewListPage() {
           />
         </div>
         <div>
-          <label htmlFor="list-description" className="mb-1.5 block text-sm font-medium text-white">Description</label>
+          <label htmlFor="list-description" className="mb-2 block text-[13px] font-medium text-white/80">Description</label>
           <textarea
             id="list-description"
             value={description}
@@ -58,7 +58,7 @@ export default function NewListPage() {
           />
         </div>
         <div>
-          <p className="mb-1.5 block text-sm font-medium text-white">Visibility</p>
+          <p className="mb-2 block text-[13px] font-medium text-white/80">Visibility</p>
           <div className="flex gap-2">
             {(["public", "private"] as const).map((v) => (
               <button
@@ -66,7 +66,7 @@ export default function NewListPage() {
                 type="button"
                 onClick={() => setVisibility(v)}
                 className={`flex-1 rounded-lg border px-4 py-2.5 text-sm font-medium capitalize ${
-                  visibility === v ? "border-accent bg-accent-muted text-accent-bright" : "border-surface-border text-muted"
+                  visibility === v ? "border-white bg-white text-black" : "border-surface-border text-muted"
                 }`}
               >
                 {v}
@@ -77,7 +77,7 @@ export default function NewListPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           Create list

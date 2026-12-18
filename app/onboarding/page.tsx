@@ -115,14 +115,14 @@ export default function OnboardingPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Tell us what you love</h1>
+      <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">Tell us what you love</h1>
       <p className="mt-1 text-sm text-muted">This powers your personalized recommendations from day one.</p>
 
       {originalUsername && (
         <section className="mt-8 grid gap-4 sm:grid-cols-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">About you</h2>
+          <h2 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/40 sm:col-span-2">About you</h2>
           <div>
-            <label htmlFor="onboarding-name" className="mb-1.5 block text-sm font-medium text-white">Your name</label>
+            <label htmlFor="onboarding-name" className="mb-2 block text-[13px] font-medium text-white/80">Your name</label>
             <input
               id="onboarding-name"
               autoComplete="name"
@@ -134,7 +134,7 @@ export default function OnboardingPage() {
             />
           </div>
           <div>
-            <label htmlFor="onboarding-username" className="mb-1.5 block text-sm font-medium text-white">Username</label>
+            <label htmlFor="onboarding-username" className="mb-2 block text-[13px] font-medium text-white/80">Username</label>
             <div className="relative">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">@</span>
               <input
@@ -163,7 +163,7 @@ export default function OnboardingPage() {
       )}
 
       <section className="mt-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Pick your favorite genres</h2>
+        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Pick your favorite genres</h2>
         <div className="flex flex-wrap gap-2">
           {genres.map((g) => (
             <button
@@ -172,7 +172,7 @@ export default function OnboardingPage() {
               className={cn(
                 "rounded-full border px-4 py-2 text-sm font-medium transition",
                 selectedGenres.includes(g.id)
-                  ? "border-accent bg-accent-muted text-accent-bright"
+                  ? "border-white bg-white text-black"
                   : "border-surface-border text-muted hover:text-white"
               )}
             >
@@ -183,7 +183,7 @@ export default function OnboardingPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">
           Favorite movies <span className="normal-case text-muted">(optional, up to 6)</span>
         </h2>
         <input
@@ -220,7 +220,7 @@ export default function OnboardingPage() {
       <button
         onClick={finish}
         disabled={submitting || selectedGenres.length === 0 || usernameStatus.state === "bad" || usernameStatus.state === "checking" || (!!originalUsername && username.trim().length < 3)}
-        className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-50"
+        className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-50"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         Start exploring CineLog

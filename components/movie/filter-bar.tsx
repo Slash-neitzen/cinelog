@@ -6,7 +6,7 @@ import type { TMDBGenre } from "@/types/tmdb";
 
 const YEARS = Array.from({ length: 45 }, (_, i) => new Date().getFullYear() - i);
 const LANGUAGES = [
-  { code: "", label: "Any Language" },
+  { code: "", label: "Any language" },
   { code: "en", label: "English" },
   { code: "ko", label: "Korean" },
   { code: "ja", label: "Japanese" },
@@ -18,21 +18,21 @@ const LANGUAGES = [
   { code: "it", label: "Italian" },
 ];
 const RATINGS = [
-  { value: "", label: "Any Rating" },
+  { value: "", label: "Any rating" },
   { value: "9", label: "9+" },
   { value: "8", label: "8+" },
   { value: "7", label: "7+" },
   { value: "6", label: "6+" },
 ];
 const RUNTIMES = [
-  { value: "", label: "Any Runtime" },
+  { value: "", label: "Any runtime" },
   { value: "short", label: "Under 90 min" },
   { value: "medium", label: "90-150 min" },
   { value: "long", label: "Over 150 min" },
 ];
 const SORTS = [
   { value: "popular", label: "Popularity" },
-  { value: "top_rated", label: "Top Rated" },
+  { value: "top_rated", label: "Top rated" },
   { value: "newest", label: "Newest" },
   { value: "title", label: "Title A-Z" },
 ];
@@ -57,7 +57,7 @@ export function FilterBar({ genres }: { genres: TMDBGenre[] }) {
     <div className="flex flex-wrap items-center gap-2">
       <SlidersHorizontal className="hidden h-4 w-4 text-muted sm:block" />
       <select className={selectClass} value={searchParams.get("genre") ?? ""} onChange={(e) => setParam("genre", e.target.value)}>
-        <option value="">All Genres</option>
+        <option value="">All genres</option>
         {genres.map((g) => (
           <option key={g.id} value={g.id}>
             {g.name}
@@ -65,7 +65,7 @@ export function FilterBar({ genres }: { genres: TMDBGenre[] }) {
         ))}
       </select>
       <select className={selectClass} value={searchParams.get("year") ?? ""} onChange={(e) => setParam("year", e.target.value)}>
-        <option value="">Any Year</option>
+        <option value="">Any year</option>
         {YEARS.map((y) => (
           <option key={y} value={y}>
             {y}

@@ -153,7 +153,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
           ) : (
             <button
               onClick={() => setShowSearch(true)}
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-bright"
+              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-dim"
             >
               + Add Movies
             </button>

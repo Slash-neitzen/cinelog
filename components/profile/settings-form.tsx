@@ -43,7 +43,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         </div>
       </div>
       <div>
-        <label htmlFor="profile-full-name" className="mb-1.5 block text-sm font-medium text-white">Full name</label>
+        <label htmlFor="profile-full-name" className="mb-2 block text-[13px] font-medium text-white/80">Full name</label>
         <input
           id="profile-full-name"
           value={fullName}
@@ -52,7 +52,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         />
       </div>
       <div>
-        <label htmlFor="profile-bio" className="mb-1.5 block text-sm font-medium text-white">Bio</label>
+        <label htmlFor="profile-bio" className="mb-2 block text-[13px] font-medium text-white/80">Bio</label>
         <textarea
           id="profile-bio"
           value={bio}
@@ -65,7 +65,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
       <button
         type="submit"
         disabled={submitting}
-        className="flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-bright disabled:opacity-60"
+        className="flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-60"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         Save changes

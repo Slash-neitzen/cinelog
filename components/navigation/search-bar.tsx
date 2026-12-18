@@ -78,7 +78,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
     <div ref={containerRef} className={cn("relative w-full", className)}>
       <form onSubmit={submit}>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" strokeWidth={1.8} />
           <input
             value={query}
             autoFocus={autoFocus}
@@ -94,15 +94,15 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
             enterKeyHint="search"
             aria-label="Search movies, people and lists"
             autoComplete="off"
-            placeholder="Search movies, people, lists..."
-            className="w-full rounded-lg border border-surface-border bg-surface-card py-2 pl-9 pr-9 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+            placeholder="Search CineLog"
+            className="h-9 w-full rounded-md border border-white/[0.08] bg-white/[0.04] pl-9 pr-9 text-sm text-white outline-none transition placeholder:text-white/35 hover:border-white/15 focus:border-white/25 focus:bg-white/[0.06]"
           />
           {loading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted" />}
         </div>
       </form>
 
       {open && query.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-96 overflow-y-auto rounded-xl border border-surface-border bg-surface-card p-2 shadow-card">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-lg border border-white/[0.08] bg-[#14161b] p-1.5 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.7)]">
           {error && <p className="px-3 py-4 text-sm text-red-400">{error}</p>}
           {!error && !hasResults && loading && <p className="px-3 py-4 text-sm text-muted">Searching…</p>}
           {!error && !hasResults && !loading && results && (
@@ -111,13 +111,13 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
 
           {!!results?.movies.length && (
             <div className="mb-2">
-              <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Movies</p>
+              <p className="px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-white/35">Movies</p>
               {results.movies.slice(0, 5).map((m) => (
                 <Link
                   key={m.id}
                   href={`/movie/${m.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface"
+                  className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/[0.05]"
                 >
                   <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded bg-background">
                     {posterUrl(m.poster_path, "w92") ? (
@@ -137,13 +137,13 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
 
           {!!results?.people.length && (
             <div className="mb-2">
-              <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">People</p>
+              <p className="px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-white/35">People</p>
               {results.people.slice(0, 4).map((p) => (
                 <Link
                   key={p.id}
                   href={`/discover?person=${p.id}&name=${encodeURIComponent(p.name)}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface"
+                  className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/[0.05]"
                 >
                   <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-background">
                     {profileUrl(p.profile_path, "w45") ? (
@@ -160,13 +160,13 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
 
           {!!results?.lists.length && (
             <div>
-              <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lists</p>
+              <p className="px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-white/35">Lists</p>
               {results.lists.slice(0, 4).map((l) => (
                 <Link
                   key={l.id}
                   href={`/lists/${l.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface"
+                  className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/[0.05]"
                 >
                   <ListVideo className="h-4 w-4 text-muted" />
                   <div>
@@ -182,7 +182,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
             <Link
               href={`/discover?q=${encodeURIComponent(query.trim())}`}
               onClick={() => setOpen(false)}
-              className="mt-1 block rounded-lg border-t border-surface-border px-3 py-2.5 text-center text-sm font-medium text-accent-bright hover:bg-surface"
+              className="mt-1 block rounded-md border-t border-white/[0.06] px-3 py-2.5 text-center text-sm font-medium text-white/70 hover:bg-white/[0.05] hover:text-white"
             >
               See all results for “{query.trim()}”
             </Link>

@@ -3,7 +3,7 @@ import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { WatchlistView, type WatchlistEntry } from "@/components/watchlist/watchlist-view";
 
-export const metadata = { title: "My Watchlist" };
+export const metadata = { title: "Watchlist" };
 
 export default async function WatchlistPage() {
   const session = await getSession();
@@ -40,7 +40,7 @@ export default async function WatchlistPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-white">My Watchlist</h1>
+      <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">Watchlist</h1>
       <p className="mt-1 text-sm text-muted">{entries.length} movie{entries.length === 1 ? "" : "s"}</p>
       <WatchlistView initialEntries={entries} />
     </div>

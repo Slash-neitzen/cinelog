@@ -84,7 +84,7 @@ export function WatchlistButton({
       disabled={isPending}
       className={cn(
         "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition",
-        inWatchlist ? "bg-surface-card text-white hover:bg-surface-border" : "bg-accent text-white hover:bg-accent-bright",
+        inWatchlist ? "bg-surface-card text-white hover:bg-surface-border" : "bg-accent text-white hover:bg-accent-dim",
         className
       )}
     >
@@ -95,7 +95,7 @@ export function WatchlistButton({
       ) : (
         <Bookmark className="h-4 w-4" />
       )}
-      {inWatchlist ? "In Watchlist" : "Add to Watchlist"}
+      {inWatchlist ? "In watchlist" : "Add to watchlist"}
     </button>
   );
 }

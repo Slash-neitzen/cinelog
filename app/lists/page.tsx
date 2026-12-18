@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus, ListVideo } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { ListCard, type ListCardData } from "@/components/lists/list-card";
+import { ListCard, listPosterPaths, type ListCardData } from "@/components/lists/list-card";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata = { title: "Lists" };
@@ -16,6 +16,7 @@ function mapLists(rows: any[]): ListCardData[] {
     coverImageUrl: l.cover_image_url,
     itemCount: Array.isArray(l.list_items) ? l.list_items[0]?.count ?? 0 : 0,
     ownerUsername: l.profiles?.username ?? "unknown",
+    posterPaths: listPosterPaths(l),
   }));
 }
 
@@ -26,12 +27,12 @@ export default async function ListsPage() {
   const [{ data: publicLists }, myListsRes] = await Promise.all([
     supabase
       .from("lists")
-      .select("*, profiles(username), list_items(count)")
+      .select("*, profiles(username), list_items(count), posters:list_items(position, movies(poster_path))")
       .eq("visibility", "public")
       .order("updated_at", { ascending: false })
       .limit(24),
     session
-      ? supabase.from("lists").select("*, profiles(username), list_items(count)").eq("user_id", session.userId).order("updated_at", { ascending: false })
+      ? supabase.from("lists").select("*, profiles(username), list_items(count), posters:list_items(position, movies(poster_path))").eq("user_id", session.userId).order("updated_at", { ascending: false })
       : Promise.resolve({ data: [] as any[] }),
   ]);
 
@@ -41,17 +42,17 @@ export default async function ListsPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white">Lists</h1>
+        <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">Lists</h1>
         {session && (
-          <Link href="/lists/new" className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-bright">
-            <Plus className="h-4 w-4" /> New List
+          <Link href="/lists/new" className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dim">
+            <Plus className="h-4 w-4" /> New list
           </Link>
         )}
       </div>
 
       {session && (
         <section className="mt-8">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">My Lists</h2>
+          <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Your lists</h2>
           {myLists.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {myLists.map((l) => (
@@ -64,7 +65,7 @@ export default async function ListsPage() {
               title="You haven't made any lists yet"
               description="Group movies around a theme -- favorites, directors, moods, anything."
               action={
-                <Link href="/lists/new" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-bright">
+                <Link href="/lists/new" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dim">
                   Create your first list
                 </Link>
               }
@@ -74,7 +75,7 @@ export default async function ListsPage() {
       )}
 
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Discover Public Lists</h2>
+        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Public lists</h2>
         {discoverLists.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {discoverLists.map((l) => (

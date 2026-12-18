@@ -14,20 +14,20 @@ export function ActivityCard({ event }: { event: ActivityEvent }) {
   const poster = posterUrl(event.movie.poster_path, "w92");
 
   return (
-    <div className="flex gap-3 rounded-xl border border-surface-border bg-surface-card/60 p-4">
+    <div className="flex gap-3 rounded-lg border border-white/[0.07] bg-surface-card/60 p-4">
       <UserAvatar src={event.user.avatar_url} name={event.user.full_name || event.user.username} size="sm" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-white">
-          <Link href={`/profile/${event.user.username}`} className="font-semibold hover:text-accent-bright">
+          <Link href={`/profile/${event.user.username}`} className="font-semibold hover:text-white/75">
             {event.user.full_name || event.user.username}
           </Link>{" "}
           <span className="text-muted">{VERBS[event.type]}</span>{" "}
-          <Link href={`/movie/${event.movie.id}`} className="font-semibold hover:text-accent-bright">
+          <Link href={`/movie/${event.movie.id}`} className="font-semibold hover:text-white/75">
             {event.movie.title}
           </Link>
         </p>
         {event.type === "watched" && event.rating && (
-          <div className="mt-1 flex items-center gap-1 text-xs text-accent-bright">
+          <div className="mt-1 flex items-center gap-1 text-xs text-amber-400">
             <Star className="h-3 w-3 fill-current" /> {event.rating.toFixed(1)}
           </div>
         )}

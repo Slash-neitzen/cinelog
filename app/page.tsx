@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, Compass, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { isTMDBConfigured } from "@/lib/tmdb/client";
 import { getNowPlaying, getPopular, getTopRated, getTrending } from "@/lib/tmdb/movies";
 import { discoverMovies } from "@/lib/tmdb/discover";
@@ -63,35 +63,46 @@ export default async function HomePage() {
       becauseYouWatched = { title: movieTitle ?? "that movie", movies: similar.slice(0, 12) };
     }
   } else {
-    const generalHiddenGems = await discoverMovies({ minRating: 7.2, voteCountGte: 30, voteCountLte: 1200, sortBy: "vote_average.desc" });
+    // Well-rated films with a modest audience: enough votes to trust the score, no
+    // concerts, documentaries or TV movies.
+    const generalHiddenGems = await discoverMovies({
+      minRating: 7.2,
+      voteCountGte: 300,
+      voteCountLte: 2500,
+      minRuntime: 75,
+      withoutGenreIds: [99, 10402, 10770],
+      sortBy: "vote_average.desc",
+    });
     hiddenGems = { movies: generalHiddenGems.results.map((m) => ({ movie: m, explanation: "", score: 0 })) };
   }
 
   const heroMovie = trending.results[0];
 
   return (
-    <div className="space-y-2">
+    <div>
       {heroMovie && <MovieHero movie={heroMovie} />}
 
       {!session && (
-        <div className="my-8 flex flex-col items-center gap-4 rounded-2xl border border-surface-border bg-surface-card/60 p-8 text-center sm:flex-row sm:justify-between sm:text-left">
+        <section className="my-10 grid gap-6 border-y border-white/[0.07] py-8 sm:grid-cols-[1fr_auto] sm:items-center">
           <div>
-            <h2 className="text-xl font-bold text-white">Let AI find your next favorite movie.</h2>
-            <p className="mt-1 text-sm text-muted">Sign up to get personalized recommendations, track what you watch, and connect with other film lovers.</p>
+            <h2 className="text-xl font-semibold text-white sm:text-2xl">Your film diary, in one place.</h2>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-white/55">
+              Log what you watch, rate it, keep a watchlist, and get picks based on the films you actually liked.
+            </p>
           </div>
-          <div className="flex shrink-0 gap-3">
-            <Link href="/signup" className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-bright">
-              <Sparkles className="mr-1.5 inline h-4 w-4" /> Get Recommendations
+          <div className="flex gap-3">
+            <Link href="/signup" className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-dim">
+              Create free account
             </Link>
-            <Link href="/discover" className="rounded-lg border border-surface-border px-5 py-2.5 text-sm font-semibold text-white hover:bg-surface">
-              <Compass className="mr-1.5 inline h-4 w-4" /> Explore Movies
+            <Link href="/discover" className="inline-flex h-10 items-center rounded-md border border-white/15 px-4 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.04]">
+              Browse films
             </Link>
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="mt-8">
-        <MovieCarousel title="Trending This Week" movies={trending.results} seeAllHref="/discover?sort=trending" isAuthenticated={!!session} watchlistIds={watchlistIds} />
+      <div className="mt-10">
+        <MovieCarousel title="Trending this week" movies={trending.results} seeAllHref="/discover?sort=trending" isAuthenticated={!!session} watchlistIds={watchlistIds} />
 
         {becauseYouWatched && becauseYouWatched.movies.length > 0 && (
           <MovieCarousel title={`Because you watched ${becauseYouWatched.title}`} movies={becauseYouWatched.movies} isAuthenticated watchlistIds={watchlistIds} />
@@ -99,7 +110,7 @@ export default async function HomePage() {
 
         {forYou && forYou.movies.length > 0 && (
           <MovieCarousel
-            title="Recommended For You"
+            title="Picked for you"
             movies={forYou.movies.map((r) => r.movie)}
             seeAllHref="/recommendations"
             isAuthenticated
@@ -107,19 +118,19 @@ export default async function HomePage() {
           />
         )}
 
-        <MovieCarousel title="Popular Movies" movies={popular.results} seeAllHref="/discover?sort=popular" isAuthenticated={!!session} watchlistIds={watchlistIds} />
+        <MovieCarousel title="Popular right now" movies={popular.results} seeAllHref="/discover?sort=popular" isAuthenticated={!!session} watchlistIds={watchlistIds} />
 
         {hiddenGems && hiddenGems.movies.length > 0 && (
-          <MovieCarousel title="Hidden Gems" movies={hiddenGems.movies.map((r) => r.movie)} isAuthenticated={!!session} watchlistIds={watchlistIds} />
+          <MovieCarousel title="Hidden gems" movies={hiddenGems.movies.map((r) => r.movie)} isAuthenticated={!!session} watchlistIds={watchlistIds} />
         )}
 
-        <MovieCarousel title="Recently Released" movies={nowPlaying.results} seeAllHref="/discover?sort=now_playing" isAuthenticated={!!session} watchlistIds={watchlistIds} />
+        <MovieCarousel title="New in cinemas" movies={nowPlaying.results} seeAllHref="/discover?sort=now_playing" isAuthenticated={!!session} watchlistIds={watchlistIds} />
 
-        <MovieCarousel title="Top Rated" movies={topRated.results} seeAllHref="/discover?sort=top_rated" isAuthenticated={!!session} watchlistIds={watchlistIds} />
+        <MovieCarousel title="All-time favourites" movies={topRated.results} seeAllHref="/discover?sort=top_rated" isAuthenticated={!!session} watchlistIds={watchlistIds} />
 
         {session && (
-          <section className="mb-10">
-            <h2 className="mb-3 text-lg font-semibold text-white sm:text-xl">Friend Activity</h2>
+          <section className="mb-12">
+            <h2 className="mb-4 text-lg font-semibold text-white sm:text-[22px]">From people you follow</h2>
             {activity.length > 0 ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {activity.map((event) => (
@@ -132,7 +143,7 @@ export default async function HomePage() {
                 title="No friend activity yet"
                 description="Follow other CineLog members to see what they're watching, rating, and reviewing."
                 action={
-                  <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-bright">
+                  <Link href="/discover" className="inline-flex h-10 items-center rounded-md bg-white px-4 text-sm font-semibold text-black transition hover:bg-white/85">
                     Find people to follow
                   </Link>
                 }

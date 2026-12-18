@@ -24,10 +24,10 @@ export default async function ActivityPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold text-white">Activity</h1>
+      <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">Activity</h1>
 
       <section className="mt-6">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Following</h2>
+        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Following</h2>
         {friendActivity.length > 0 ? (
           <div className="space-y-3">
             {friendActivity.map((e) => (
@@ -40,7 +40,7 @@ export default async function ActivityPage() {
             title="Nothing here yet"
             description="Follow other members to see their activity."
             action={
-              <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-bright">
+              <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dim">
                 Discover people via movies
               </Link>
             }
@@ -49,7 +49,7 @@ export default async function ActivityPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Your Activity</h2>
+        <h2 className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">Your activity</h2>
         {myActivity.length > 0 ? (
           <div className="space-y-3">
             {myActivity.map((e) => (

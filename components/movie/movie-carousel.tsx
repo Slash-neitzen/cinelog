@@ -28,12 +28,12 @@ export function MovieCarousel({
   if (movies.length === 0) return null;
 
   return (
-    <section className="mb-10">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-white sm:text-xl">{title}</h2>
-        <div className="flex items-center gap-2">
+    <section className="mb-12">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <h2 className="text-lg font-semibold text-white sm:text-[22px]">{title}</h2>
+        <div className="flex shrink-0 items-center gap-3">
           {seeAllHref && (
-            <Link href={seeAllHref} className="text-sm font-medium text-accent-bright hover:text-white">
+            <Link href={seeAllHref} className="text-[13px] font-medium text-white/50 transition hover:text-white">
               See all
             </Link>
           )}
@@ -41,23 +41,23 @@ export function MovieCarousel({
             <button
               onClick={() => scroll(-1)}
               aria-label="Scroll left"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-surface-border text-muted hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] text-white/50 transition hover:border-white/20 hover:text-white"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               onClick={() => scroll(1)}
               aria-label="Scroll right"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-surface-border text-muted hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] text-white/50 transition hover:border-white/20 hover:text-white"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
       </div>
-      <div ref={scrollerRef} className="scrollbar-none flex gap-4 overflow-x-auto pb-1">
+      <div ref={scrollerRef} className="scrollbar-none -mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 sm:-mx-6 sm:gap-4 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0">
         {movies.map((movie) => (
-          <div key={movie.id} className="w-32 shrink-0 sm:w-40 lg:w-44">
+          <div key={movie.id} className="w-[30vw] max-w-[150px] shrink-0 snap-start sm:w-40 sm:max-w-none lg:w-44">
             <MovieCard movie={movie} isAuthenticated={isAuthenticated} inWatchlist={watchlistIds.has(movie.id)} />
           </div>
         ))}

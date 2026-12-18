@@ -2,62 +2,81 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Home, ListVideo, Sparkles, Activity, UserRound, Bookmark } from "lucide-react";
+import { Activity, Bookmark, Compass, Home, ListVideo, Popcorn, Settings, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { BrandLogo } from "@/components/brand/brand-logo";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/discover", label: "Discover", icon: Compass },
-  { href: "/recommendations", label: "Recommendations", icon: Sparkles },
-  { href: "/watchlist", label: "Watchlist", icon: Bookmark },
-  { href: "/lists", label: "Lists", icon: ListVideo },
-  { href: "/activity", label: "Activity", icon: Activity },
+const SECTIONS = [
+  {
+    label: "Browse",
+    items: [
+      { href: "/", label: "Home", icon: Home },
+      { href: "/discover", label: "Discover", icon: Compass },
+      { href: "/recommendations", label: "For you", icon: Popcorn },
+    ],
+  },
+  {
+    label: "Library",
+    items: [
+      { href: "/watchlist", label: "Watchlist", icon: Bookmark },
+      { href: "/lists", label: "Lists", icon: ListVideo },
+      { href: "/activity", label: "Activity", icon: Activity },
+    ],
+  },
 ];
+
+function NavLink({ href, label, icon: Icon, active }: { href: string; label: string; icon: typeof Home; active: boolean }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group relative flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors",
+        active ? "bg-white/[0.06] font-medium text-white" : "text-white/55 hover:bg-white/[0.03] hover:text-white"
+      )}
+    >
+      {active && <span aria-hidden className="absolute -left-4 top-1.5 h-6 w-[3px] rounded-r bg-accent" />}
+      <Icon className={cn("h-[17px] w-[17px]", active ? "text-white" : "text-white/45 group-hover:text-white/80")} strokeWidth={1.8} />
+      {label}
+    </Link>
+  );
+}
 
 export function Sidebar({ username }: { username: string | null }) {
   const pathname = usePathname();
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-surface-border bg-surface/60 px-4 py-6 lg:flex">
-      <Link href="/" aria-label="CineLog home" className="mb-8 flex items-center px-2">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-white/[0.06] bg-background px-4 pb-5 pt-5 lg:flex">
+      <Link href="/" aria-label="CineLog home" className="mb-8 flex h-8 items-center rounded-md px-3">
         <BrandLogo />
       </Link>
-      <nav className="flex flex-1 flex-col gap-1">
-        {NAV_ITEMS.map((item) => {
-          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
-                active ? "bg-accent-muted text-accent-bright" : "text-muted hover:bg-surface-card hover:text-white"
+      <nav aria-label="Main" className="flex flex-1 flex-col gap-7">
+        {SECTIONS.map((section) => (
+          <div key={section.label}>
+            <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/30">{section.label}</p>
+            <div className="flex flex-col gap-0.5">
+              {section.items.map((item) => (
+                <NavLink key={item.href} {...item} active={isActive(item.href)} />
+              ))}
+              {section.label === "Library" && username && (
+                <NavLink href={`/profile/${username}`} label="Profile" icon={UserRound} active={pathname.startsWith("/profile")} />
               )}
-            >
-              <Icon className="h-[18px] w-[18px]" />
-              {item.label}
-            </Link>
-          );
-        })}
-        {username && (
-          <Link
-            href={`/profile/${username}`}
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
-              pathname.startsWith("/profile") ? "bg-accent-muted text-accent-bright" : "text-muted hover:bg-surface-card hover:text-white"
-            )}
-          >
-            <UserRound className="h-[18px] w-[18px]" />
-            Profile
-          </Link>
-        )}
+            </div>
+          </div>
+        ))}
       </nav>
-      <div className="rounded-xl border border-surface-border bg-surface-card p-4">
-        <p className="text-xs font-semibold text-accent-bright">Good movies.</p>
-        <p className="text-xs text-muted">Better people.</p>
-      </div>
+      {username ? (
+        <NavLink href="/settings" label="Settings" icon={Settings} active={pathname.startsWith("/settings")} />
+      ) : (
+        <div className="rounded-lg border border-white/[0.07] p-4">
+          <p className="text-sm font-medium text-white">Keep a film diary</p>
+          <p className="mt-1 text-[13px] leading-snug text-white/50">Log, rate and save movies to your watchlist.</p>
+          <Link href="/signup" className="mt-3 inline-flex h-8 items-center rounded-md bg-white px-3 text-[13px] font-semibold text-black transition hover:bg-white/85">
+            Create account
+          </Link>
+        </div>
+      )}
     </aside>
   );
 }

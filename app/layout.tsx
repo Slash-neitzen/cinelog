@@ -18,10 +18,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "CineLog — Good movies. Better people.", template: "%s | CineLog" },
   description:
-    "Discover movies, get AI-powered recommendations, track what you watch, and connect with a community of film lovers on CineLog.",
+    "Log the films you watch, rate them, keep a watchlist and get picks that fit your taste. CineLog is a film diary for movie lovers.",
   openGraph: {
     title: "CineLog — Good movies. Better people.",
-    description: "AI-powered movie discovery, tracking, and a social community for film lovers.",
+    description: "A film diary: log, rate and discover movies with friends.",
     siteName: "CineLog",
     type: "website",
   },
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0a0b0d",
+  themeColor: "#0a0a0b",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

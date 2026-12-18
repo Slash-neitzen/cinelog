@@ -10,11 +10,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#0a0b0d",
+        background: "#0a0a0b",
         surface: {
-          DEFAULT: "#12151a",
-          card: "#161a20",
-          border: "#232830",
+          DEFAULT: "#111113",
+          card: "#161618",
+          border: "#26262a",
         },
         // CineLog red, taken from the logo. DEFAULT carries white text (5:1);
         // use "bright" for red text on the dark background.
@@ -26,8 +26,8 @@ const config: Config = {
         },
         brand: "#ff3b45",
         muted: {
-          DEFAULT: "#8b94a3",
-          foreground: "#5c6472",
+          DEFAULT: "#9b9ba1",
+          foreground: "#66666d",
         },
       },
       fontFamily: {
@@ -35,12 +35,12 @@ const config: Config = {
         display: ["var(--font-display)", "var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        card: "0 4px 24px -8px rgba(0,0,0,0.5)",
-        glow: "0 0 0 1px rgba(232,50,60,0.45), 0 0 24px -4px rgba(232,50,60,0.35)",
+        card: "0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px -12px rgba(0,0,0,0.6)",
+        glow: "0 0 0 1px rgba(255,255,255,0.18)",
       },
       borderRadius: {
-        xl: "0.875rem",
-        "2xl": "1.25rem",
+        xl: "0.75rem",
+        "2xl": "1rem",
       },
       animation: {
         "fade-in": "fadeIn 0.4s ease-out",

@@ -10,7 +10,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="text-2xl font-bold text-white">Settings</h1>
+      <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">Settings</h1>
       <p className="mt-1 text-sm text-muted">Update your public profile.</p>
       <SettingsForm profile={session.profile} />
     </div>

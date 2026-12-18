@@ -78,24 +78,24 @@ export function MovieActions({
         <WatchlistButton movieId={movieId} movieSummary={movieSummary} initialInWatchlist={initialInWatchlist} isAuthenticated={isAuthenticated} />
         <button
           onClick={() => (isAuthenticated ? setModalOpen(true) : router.push(`/login?redirectTo=${encodeURIComponent(window.location.pathname + window.location.search)}`))}
-          className="inline-flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-surface-border"
+          className="inline-flex items-center gap-2 inline-flex h-10 items-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-white transition hover:border-white/20 hover:bg-white/[0.08]"
         >
-          <Clapperboard className="h-4 w-4" /> Log Movie
+          <Clapperboard className="h-4 w-4" /> Log film
         </button>
-        <div className="flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5">
+        <div className="flex h-10 items-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-3">
           <RatingStars value={rating} onChange={handleRate} size="sm" />
         </div>
         <Link
           href="?tab=reviews"
           scroll={false}
-          className="inline-flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-surface-border"
+          className="inline-flex items-center gap-2 inline-flex h-10 items-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-white transition hover:border-white/20 hover:bg-white/[0.08]"
         >
-          Write Review
+          Write review
         </Link>
         <button
           onClick={handleShare}
           aria-label="Share"
-          className="inline-flex items-center gap-2 rounded-lg bg-surface-card px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-surface-border"
+          className="inline-flex items-center gap-2 inline-flex h-10 items-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-white transition hover:border-white/20 hover:bg-white/[0.08]"
         >
           {copied ? <Check className="h-4 w-4 text-accent-bright" /> : <Share2 className="h-4 w-4" />}
         </button>

@@ -97,12 +97,12 @@ export function ReviewCard({ review, isAuthenticated }: { review: ReviewData; is
   const name = review.profiles?.full_name || review.profiles?.username || "CineLog member";
 
   return (
-    <div className="rounded-xl border border-surface-border bg-surface-card/60 p-4">
+    <div className="rounded-lg border border-white/[0.07] bg-surface-card/60 p-4">
       <div className="flex items-start gap-3">
         <UserAvatar src={review.profiles?.avatar_url} name={name} size="sm" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/profile/${review.profiles?.username}`} className="text-sm font-semibold text-white hover:text-accent-bright">
+            <Link href={`/profile/${review.profiles?.username}`} className="text-sm font-semibold text-white hover:text-white/75">
               {name}
             </Link>
             {review.rating && (
@@ -144,7 +144,7 @@ export function ReviewCard({ review, isAuthenticated }: { review: ReviewData; is
                   <button
                     type="submit"
                     disabled={posting}
-                    className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-bright disabled:opacity-60"
+                    className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-dim disabled:opacity-60"
                   >
                     Post
                   </button>
