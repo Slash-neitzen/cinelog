@@ -7,7 +7,7 @@ import type { Profile } from "@/types/database";
 
 export function Topbar({ profile }: { profile: Profile | null }) {
   return (
-    <header className="pt-safe sticky top-0 z-30 border-b border-white/[0.06] bg-background/85 backdrop-blur-xl">
+    <header className="pt-safe glass sticky top-0 z-30 !rounded-none !border-x-0 !border-t-0 !shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]">
       <div className="flex h-14 items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-10">
       {/* The sidebar shows the logo on large screens. */}
       <Link href="/" aria-label="CineLog home" className="shrink-0 lg:hidden">
@@ -30,7 +30,7 @@ export function Topbar({ profile }: { profile: Profile | null }) {
             <Link href="/login" className="hidden h-9 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium text-white/70 transition hover:text-white sm:inline-flex">
               Log in
             </Link>
-            <Link href="/signup" className="inline-flex h-9 items-center whitespace-nowrap rounded-md bg-accent px-3.5 text-sm font-semibold text-white transition hover:bg-accent-dim">
+            <Link href="/signup" className="glass-accent inline-flex h-9 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white">
               Sign up
             </Link>
           </div>

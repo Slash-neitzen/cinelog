@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.96 }}
                 className={cn(
-                  "pointer-events-auto flex items-center gap-2 rounded-xl border bg-surface-card/95 px-4 py-3 text-sm shadow-card backdrop-blur",
+                  "pointer-events-auto flex items-center gap-2 glass-thick rounded-2xl px-4 py-3 text-sm",
                   COLORS[item.variant]
                 )}
               >

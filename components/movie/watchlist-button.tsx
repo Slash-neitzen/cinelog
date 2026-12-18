@@ -63,7 +63,7 @@ export function WatchlistButton({
         disabled={isPending}
         aria-label={inWatchlist ? "Remove from watchlist" : "Add to watchlist"}
         className={cn(
-          "flex h-9 w-9 items-center justify-center rounded-full bg-black/60 backdrop-blur transition hover:bg-black/80",
+          "glass glass-interactive flex h-9 w-9 items-center justify-center rounded-full",
           className
         )}
       >
@@ -83,8 +83,8 @@ export function WatchlistButton({
       onClick={toggle}
       disabled={isPending}
       className={cn(
-        "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition",
-        inWatchlist ? "bg-surface-card text-white hover:bg-surface-border" : "bg-accent text-white hover:bg-accent-dim",
+        "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white",
+        inWatchlist ? "glass glass-interactive" : "glass-accent",
         className
       )}
     >

@@ -1,30 +1,43 @@
 import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
 import type { AIProvider, ParsedIntent, RankableCandidate, RankedPick } from "./types";
 
-const MODEL = "claude-3-5-haiku-20241022";
+// Override with ANTHROPIC_MODEL (for example claude-sonnet-5-5 or claude-haiku-5-5) to trade quality for cost.
+const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
+// Models that accept server-side refusal fallbacks with the "default" routing.
+const FALLBACK_MODELS = new Set(["claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"]);
 
+let client: Anthropic | null = null;
+function getClient(): Anthropic | null {
+  if (!process.env.ANTHROPIC_API_KEY) return null;
+  client ??= new Anthropic();
+  return client;
+}
+
+/** One short, low-effort call. Returns the reply text, or null on any failure so the rule-based fallback takes over. */
 async function callClaude(system: string, user: string): Promise<string | null> {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
+  const anthropic = getClient();
+  if (!anthropic) return null;
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 1024,
-        system,
-        messages: [{ role: "user", content: user }],
-      }),
+    const useFallbacks = FALLBACK_MODELS.has(MODEL);
+    const response = await anthropic.beta.messages.create({
+      model: MODEL,
+      max_tokens: 16000,
+      // Extraction and short explanations: low effort keeps replies quick.
+      output_config: { effort: "low" },
+      system,
+      messages: [{ role: "user", content: user }],
+      ...(useFallbacks ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
     });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data?.content?.[0]?.text ?? null;
-  } catch {
+    if (response.stop_reason === "refusal") return null;
+    // Thinking blocks may come first; read only the text.
+    const text = response.content
+      .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
+      .map((b) => b.text)
+      .join("");
+    return text || null;
+  } catch (err) {
+    if (err instanceof Anthropic.APIError) console.error(`Anthropic API error ${err.status}: ${err.message}`);
     return null;
   }
 }

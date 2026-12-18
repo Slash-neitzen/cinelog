@@ -54,7 +54,7 @@ export default function RecommendationsPage() {
         {isAuthenticated === null ? null : (
           <>
             {tab === "mood" && <MoodSelector isAuthenticated={isAuthenticated} />}
-            {tab === "ai" && <AIChat isAuthenticated={isAuthenticated} />}
+            {tab === "ai" && <AIChat isAuthenticated={Boolean(isAuthenticated)} />}
             {tab === "for_you" && <RecommendationSection mode="for_you" isAuthenticated={isAuthenticated} />}
             {tab === "similar_taste" && <RecommendationSection mode="similar_taste" isAuthenticated={isAuthenticated} />}
             {tab === "taste" && <RecommendationSection mode="taste" isAuthenticated={isAuthenticated} />}

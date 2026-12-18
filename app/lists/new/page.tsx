@@ -43,7 +43,7 @@ export default function NewListPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Best Sci-Fi Movies"
-            className="w-full rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
           />
         </div>
         <div>
@@ -54,7 +54,7 @@ export default function NewListPage() {
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
             placeholder="What's this list about?"
-            className="w-full resize-none rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+            className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
           />
         </div>
         <div>
@@ -77,7 +77,7 @@ export default function NewListPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 glass-accent rounded-full py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           Create list

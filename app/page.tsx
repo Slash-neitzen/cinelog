@@ -17,6 +17,8 @@ import { SetupNotice } from "@/components/ui/setup-notice";
 
 export const revalidate = 1800;
 
+const EMPTY_PAGE = { page: 1, results: [], total_pages: 0, total_results: 0 };
+
 export default async function HomePage() {
   if (!isTMDBConfigured()) {
     return (
@@ -30,10 +32,11 @@ export default async function HomePage() {
   const supabase = createClient();
 
   const [trending, popular, topRated, nowPlaying] = await Promise.all([
-    getTrending("week"),
-    getPopular(),
-    getTopRated(),
-    getNowPlaying(),
+    // One row failing (for example a brief TMDB outage) shouldn't take the whole page down.
+    getTrending("week").catch(() => EMPTY_PAGE),
+    getPopular().catch(() => EMPTY_PAGE),
+    getTopRated().catch(() => EMPTY_PAGE),
+    getNowPlaying().catch(() => EMPTY_PAGE),
   ]);
 
   const watchlistIds = session ? await getUserWatchlistIds(supabase, session.userId) : new Set<number>();
@@ -45,8 +48,8 @@ export default async function HomePage() {
 
   if (session) {
     const [forYouRes, hiddenGemsRes, { data: topRating }, { data: follows }] = await Promise.all([
-      getRecommendations(supabase, session.userId, "for_you"),
-      getRecommendations(supabase, session.userId, "hidden_gems"),
+      getRecommendations(supabase, session.userId, "for_you").catch(() => null),
+      getRecommendations(supabase, session.userId, "hidden_gems").catch(() => null),
       supabase.from("ratings").select("movie_id, rating, movies(title)").eq("user_id", session.userId).gte("rating", 4).order("rating", { ascending: false }).limit(1),
       supabase.from("follows").select("following_id").eq("follower_id", session.userId),
     ]);
@@ -54,7 +57,7 @@ export default async function HomePage() {
     hiddenGems = hiddenGemsRes;
 
     const followingIds = (follows ?? []).map((f) => f.following_id);
-    activity = await getActivityFeed(supabase, followingIds, 8);
+    activity = await getActivityFeed(supabase, followingIds, 8).catch(() => []);
 
     const topMovie = topRating?.[0];
     if (topMovie) {
@@ -91,7 +94,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex gap-3">
-            <Link href="/signup" className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-dim">
+            <Link href="/signup" className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-semibold text-white transition">
               Create free account
             </Link>
             <Link href="/discover" className="inline-flex h-10 items-center rounded-md border border-white/15 px-4 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.04]">

@@ -62,8 +62,12 @@ export class FallbackProvider implements AIProvider {
     const mood = MOOD_WORDS.find((m) => lower.includes(m)) ?? null;
 
     const referenceTitles: string[] = [];
-    const likeMatch = lower.match(/like ([a-z0-9:\-' ]{2,60}?)(?:\.|,|$| but| and| with)/i);
-    if (likeMatch?.[1]) referenceTitles.push(likeMatch[1].trim());
+    // "movies like X", "similar to X", "if I liked X", "same vibe as X", "in the style of X".
+    // Uses the original text so titles keep their capitals and punctuation.
+    const refMatch = query.match(
+      /(?:\blike|similar to|same (?:vibe|feel|style) as|style of|in the vein of|if i (?:liked|loved|enjoyed)|fans? of|reminds? me of)\s+["“]?(.{2,80}?)["”]?\s*(?:[.,!?;]|$|\s+but\b|\s+and\b|\s+with\b|\s+from\b|\s+that\b|\s+in the\b)/i
+    );
+    if (refMatch?.[1] && !/^(that|this|it|those|these|them)( (movie|film|one|show)s?)?$/i.test(refMatch[1].trim())) referenceTitles.push(refMatch[1].trim());
 
     const decadeMatch = lower.match(/(19|20)(\d)0s/);
     let yearFrom: number | null = null;
@@ -125,9 +129,7 @@ export class FallbackProvider implements AIProvider {
 }
 
 function buildTemplateReason(c: RankableCandidate): string {
-  const genrePhrase = c.genres.slice(0, 2).join(" and ");
-  const ratingPhrase = c.rating >= 7.5 ? "is widely praised" : c.rating >= 6 ? "is well-regarded" : "has a niche following";
-  return genrePhrase
-    ? `A ${genrePhrase.toLowerCase()} pick from ${c.year} that ${ratingPhrase} (TMDB ${c.rating.toFixed(1)}/10).`
-    : `Released in ${c.year} and ${ratingPhrase} (TMDB ${c.rating.toFixed(1)}/10).`;
+  const genres = c.genres.slice(0, 2).join(" and ");
+  const praise = c.rating >= 7.8 ? "Widely loved" : c.rating >= 7 ? "Well reviewed" : c.rating >= 6 ? "Liked by many viewers" : "A cult pick";
+  return genres ? `${praise} ${genres.toLowerCase()} from ${c.year}.` : `${praise}, released in ${c.year}.`;
 }

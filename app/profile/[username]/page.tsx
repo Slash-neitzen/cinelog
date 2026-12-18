@@ -71,7 +71,7 @@ export default async function ProfilePage({
           </div>
         </div>
         {isOwnProfile ? (
-          <Link href="/settings" className="flex items-center gap-2 rounded-lg border border-surface-border px-4 py-2 text-sm font-semibold text-white hover:bg-surface-card">
+          <Link href="/settings" className="flex items-center gap-2 glass glass-interactive rounded-full px-4 py-2 text-sm font-semibold text-white">
             <Settings className="h-4 w-4" /> Edit profile
           </Link>
         ) : (
@@ -87,7 +87,7 @@ export default async function ProfilePage({
           ["Followers", followerCount ?? 0],
           ["Following", followingCount ?? 0],
         ].map(([label, value]) => (
-          <div key={label as string} className="rounded-lg border border-white/[0.07] bg-surface-card/60 p-3 text-center">
+          <div key={label as string} className="glass-panel rounded-2xl p-3 text-center">
             <p className="text-lg font-semibold text-white">{value}</p>
             <p className="text-xs text-muted">{label}</p>
           </div>

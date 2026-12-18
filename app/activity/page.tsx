@@ -40,7 +40,7 @@ export default async function ActivityPage() {
             title="Nothing here yet"
             description="Follow other members to see their activity."
             action={
-              <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dim">
+              <Link href="/discover" className="glass-accent rounded-full px-4 py-2 text-sm font-semibold text-white">
                 Discover people via movies
               </Link>
             }

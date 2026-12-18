@@ -56,7 +56,7 @@ export function DiscoverResults({
           <button
             onClick={loadMore}
             disabled={loading}
-            className="flex items-center gap-2 rounded-lg border border-surface-border px-6 py-2.5 text-sm font-semibold text-white hover:bg-surface-card disabled:opacity-60"
+            className="flex items-center gap-2 glass glass-interactive rounded-full px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {error ? "Try again" : "Load more"}

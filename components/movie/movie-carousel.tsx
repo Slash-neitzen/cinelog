@@ -41,14 +41,14 @@ export function MovieCarousel({
             <button
               onClick={() => scroll(-1)}
               aria-label="Scroll left"
-              className="flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] text-white/50 transition hover:border-white/20 hover:text-white"
+              className="glass glass-interactive flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:text-white"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               onClick={() => scroll(1)}
               aria-label="Scroll right"
-              className="flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] text-white/50 transition hover:border-white/20 hover:text-white"
+              className="glass glass-interactive flex h-8 w-8 items-center justify-center rounded-full text-white/70 hover:text-white"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

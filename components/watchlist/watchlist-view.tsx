@@ -73,7 +73,7 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
     }
   }
 
-  const selectClass = "rounded-lg border border-surface-border bg-surface-card px-3 py-2 text-sm text-white outline-none focus:border-accent";
+  const selectClass = "glass-panel rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-accent";
 
   return (
     <div className="mt-6">
@@ -97,7 +97,7 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
           title="Your watchlist is empty"
           description="Browse movies and tap the bookmark icon to save them here."
           action={
-            <Link href="/discover" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dim">
+            <Link href="/discover" className="glass-accent rounded-full px-4 py-2 text-sm font-semibold text-white">
               Discover movies
             </Link>
           }
@@ -125,7 +125,7 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
                 <div className="mt-2 flex gap-2">
                   <button
                     onClick={() => toggleWatched(entry.movieId, !entry.watched)}
-                    className="flex-1 rounded-lg border border-surface-border py-1.5 text-xs font-medium text-white hover:bg-surface-card"
+                    className="glass glass-interactive flex-1 rounded-full py-1.5 text-xs font-medium text-white"
                   >
                     {entry.watched ? "Mark unwatched" : "Mark watched"}
                   </button>

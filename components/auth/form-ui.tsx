@@ -6,13 +6,13 @@ import { cn } from "@/lib/utils/cn";
 
 /** Shared look for sign-in forms. */
 export const inputClass =
-  "h-11 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3.5 text-[15px] text-white outline-none transition placeholder:text-white/30 hover:border-white/20 focus:border-accent focus:bg-white/[0.05] focus:ring-4 focus:ring-accent/15 aria-[invalid=true]:border-red-500/60";
+  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3.5 text-[15px] text-white outline-none transition placeholder:text-white/30 hover:border-white/20 focus:border-accent focus:bg-white/[0.05] focus:ring-4 focus:ring-accent/15 aria-[invalid=true]:border-red-500/60";
 
 export const primaryButtonClass =
-  "flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition hover:bg-accent-dim active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
+  "glass-accent flex h-11 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white transition active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
 
 export const secondaryButtonClass =
-  "flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] text-[15px] font-medium text-white transition hover:border-white/20 hover:bg-white/[0.08] active:scale-[0.99]";
+  "glass glass-interactive flex h-11 w-full items-center justify-center gap-2.5 rounded-full text-[15px] font-medium text-white";
 
 export const labelClass = "mb-2 block text-[13px] font-medium text-white/80";
 

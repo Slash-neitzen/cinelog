@@ -130,7 +130,7 @@ export default function OnboardingPage() {
               maxLength={80}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Alex Rivera"
-              className="w-full rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
             />
           </div>
           <div>
@@ -147,7 +147,7 @@ export default function OnboardingPage() {
                 onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
                 aria-invalid={usernameStatus.state === "bad"}
                 aria-describedby="onboarding-username-status"
-                className="w-full rounded-lg border border-surface-border bg-surface-card py-2.5 pl-7 pr-9 text-sm text-white outline-none focus:border-accent"
+                className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] py-2.5 pl-7 pr-9 text-sm text-white outline-none focus:border-accent"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2">
                 {usernameStatus.state === "checking" && <Loader2 className="h-4 w-4 animate-spin text-muted" />}
@@ -190,7 +190,7 @@ export default function OnboardingPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search for a movie..."
-          className="w-full rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
         />
         {movieResults.length > 0 && (
           <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
@@ -220,7 +220,7 @@ export default function OnboardingPage() {
       <button
         onClick={finish}
         disabled={submitting || selectedGenres.length === 0 || usernameStatus.state === "bad" || usernameStatus.state === "checking" || (!!originalUsername && username.trim().length < 3)}
-        className="mt-10 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-50"
+        className="mt-10 flex w-full items-center justify-center gap-2 glass-accent rounded-full py-3 text-sm font-semibold text-white transition disabled:opacity-50"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         Start exploring CineLog

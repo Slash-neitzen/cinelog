@@ -27,7 +27,7 @@ export function listPosterPaths(row: { posters?: { position: number; movies: { p
 
 export function ListCard({ list }: { list: ListCardData }) {
   return (
-    <Link href={`/lists/${list.id}`} className="group block overflow-hidden rounded-lg border border-white/[0.07] bg-surface-card/60 transition hover:border-white/25">
+    <Link href={`/lists/${list.id}`} className="group block overflow-hidden glass-panel rounded-2xl transition hover:border-white/25">
       <div className="relative h-36 w-full overflow-hidden bg-surface-card">
         {list.coverImageUrl ? (
           <Image src={posterUrl(list.coverImageUrl, "w500") ?? list.coverImageUrl} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />

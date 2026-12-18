@@ -16,8 +16,8 @@ export function MobileBottomNav({ username }: { username: string | null }) {
   ];
 
   return (
-    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-background/90 backdrop-blur-xl lg:hidden">
-      <div className="mx-auto flex h-[60px] max-w-lg items-stretch justify-around">
+    <nav aria-label="Main" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
+      <div className="glass-thick mx-auto flex h-[62px] max-w-md items-stretch justify-around rounded-[22px] px-1.5">
         {items.map((item) => {
           const base = item.href.split("?")[0];
           const active = base === "/" ? pathname === "/" : pathname.startsWith(base.startsWith("/profile") ? "/profile" : base);
@@ -27,9 +27,8 @@ export function MobileBottomNav({ username }: { username: string | null }) {
               key={item.label}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className="relative flex flex-1 flex-col items-center justify-center gap-1 px-1"
+              className={cn("relative my-1.5 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 transition-colors", active && "bg-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]")}
             >
-              {active && <span aria-hidden className="absolute top-0 h-[2px] w-8 rounded-b bg-accent" />}
               <Icon className={cn("h-[21px] w-[21px]", active ? "text-white" : "text-white/45")} strokeWidth={active ? 2.1 : 1.8} />
               <span className={cn("text-[10.5px]", active ? "font-medium text-white" : "text-white/45")}>{item.label}</span>
             </Link>

@@ -34,7 +34,7 @@ export function UserMenu({ username, avatarUrl, fullName }: { username: string; 
         <UserAvatar src={avatarUrl} name={fullName || username} size="sm" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-lg border border-white/[0.08] bg-[#14161b] p-1.5 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.7)]">
+        <div className="absolute right-0 top-full z-50 glass-thick mt-2 w-56 rounded-2xl p-1.5">
           <div className="mb-1 border-b border-white/[0.06] px-3 pb-2.5 pt-1.5">
             <p className="truncate text-sm font-medium text-white">{fullName || username}</p>
             <p className="truncate text-xs text-white/45">@{username}</p>
@@ -49,14 +49,14 @@ export function UserMenu({ username, avatarUrl, fullName }: { username: string; 
               key={href}
               href={href}
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-white/80 hover:bg-white/[0.05] hover:text-white"
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-white/80 hover:bg-white/[0.07] hover:text-white"
             >
               <Icon className="h-4 w-4 text-white/45" strokeWidth={1.8} /> {label}
             </Link>
           ))}
           <button
             onClick={signOut}
-            className="mt-1 flex w-full items-center gap-2.5 rounded-md border-t border-white/[0.06] px-3 py-2 text-left text-sm text-white/60 hover:bg-white/[0.05] hover:text-white"
+            className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-white/60 hover:bg-white/[0.07] hover:text-white"
           >
             <LogOut className="h-4 w-4 text-white/45" strokeWidth={1.8} /> Sign out
           </button>

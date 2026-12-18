@@ -61,7 +61,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Rec
             placeholder={tab === "people" ? "Search actors and directors" : tab === "tv" ? "Search TV shows" : "Search movies by title"}
             aria-label="Search"
             autoComplete="off"
-            className="w-full rounded-xl border border-surface-border bg-surface-card py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
           />
         </form>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -142,7 +142,7 @@ async function TVTab({ q }: { q: string }) {
           className="group block"
           title="Opens on TMDB -- TV show pages aren't tracked in CineLog yet"
         >
-          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-surface-card ring-1 ring-surface-border transition group-hover:ring-white/40/50">
+          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-surface-card ring-1 ring-surface-border transition group-hover:ring-white/30">
             {posterUrl(show.poster_path) ? (
               <Image src={posterUrl(show.poster_path)!} alt={show.name} fill className="object-cover transition group-hover:scale-105" sizes="16vw" />
             ) : (

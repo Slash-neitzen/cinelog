@@ -80,7 +80,7 @@ export function MoodSelector({ isAuthenticated }: { isAuthenticated: boolean }) 
             key={m.key}
             onClick={() => setMood(m.key)}
             className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 transition ${
-              mood === m.key ? "border-white/60 bg-white/[0.07]" : "border-surface-border bg-surface-card hover:border-white/25"
+              mood === m.key ? "border-white/60 bg-white/[0.07]" : "glass-panel hover:border-white/25"
             }`}
           >
             <span className="text-2xl">{m.emoji}</span>
@@ -90,21 +90,21 @@ export function MoodSelector({ isAuthenticated }: { isAuthenticated: boolean }) 
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <select value={genre} onChange={(e) => setGenre(e.target.value === "Any" ? "" : e.target.value)} className="rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white">
+        <select value={genre} onChange={(e) => setGenre(e.target.value === "Any" ? "" : e.target.value)} className="glass-panel rounded-xl px-3 py-2.5 text-sm text-white">
           {GENRES.map((g) => (
             <option key={g} value={g}>
               {g}
             </option>
           ))}
         </select>
-        <select value={duration} onChange={(e) => setDuration(e.target.value)} className="rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white">
+        <select value={duration} onChange={(e) => setDuration(e.target.value)} className="glass-panel rounded-xl px-3 py-2.5 text-sm text-white">
           {DURATIONS.map((d) => (
             <option key={d.value} value={d.value}>
               {d.label}
             </option>
           ))}
         </select>
-        <select value={language} onChange={(e) => setLanguage(e.target.value)} className="rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white">
+        <select value={language} onChange={(e) => setLanguage(e.target.value)} className="glass-panel rounded-xl px-3 py-2.5 text-sm text-white">
           {LANGUAGES.map((l) => (
             <option key={l.value} value={l.value}>
               {l.label}
@@ -116,7 +116,7 @@ export function MoodSelector({ isAuthenticated }: { isAuthenticated: boolean }) 
       <button
         onClick={getRecommendations}
         disabled={!mood || loading}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-50 sm:w-auto sm:px-8"
+        className="mt-5 flex w-full items-center justify-center gap-2 glass-accent rounded-full py-3 text-sm font-semibold text-white transition disabled:opacity-50 sm:w-auto sm:px-8"
       >
         {loading && <Loader2 className="h-4 w-4 animate-spin" />}
         Get Recommendations

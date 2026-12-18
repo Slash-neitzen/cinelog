@@ -38,13 +38,13 @@ export function MovieHero({ movie }: { movie: TMDBMovieSummary }) {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href={`/movie/${movie.id}`}
-            className="inline-flex h-11 items-center gap-2 rounded-md bg-white px-5 text-sm font-semibold text-black transition hover:bg-white/85"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black shadow-[0_10px_30px_-10px_rgba(255,255,255,0.35)] transition hover:bg-white/90"
           >
             View film <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
             href="/discover?sort=trending"
-            className="inline-flex h-11 items-center rounded-md border border-white/20 bg-black/20 px-5 text-sm font-semibold text-white backdrop-blur transition hover:border-white/40 hover:bg-white/10"
+            className="glass glass-interactive inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold text-white"
           >
             More trending
           </Link>

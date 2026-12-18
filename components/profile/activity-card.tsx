@@ -14,7 +14,7 @@ export function ActivityCard({ event }: { event: ActivityEvent }) {
   const poster = posterUrl(event.movie.poster_path, "w92");
 
   return (
-    <div className="flex gap-3 rounded-lg border border-white/[0.07] bg-surface-card/60 p-4">
+    <div className="flex gap-3 glass-panel rounded-2xl p-4">
       <UserAvatar src={event.user.avatar_url} name={event.user.full_name || event.user.username} size="sm" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-white">

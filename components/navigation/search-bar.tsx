@@ -95,14 +95,14 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
             aria-label="Search movies, people and lists"
             autoComplete="off"
             placeholder="Search CineLog"
-            className="h-9 w-full rounded-md border border-white/[0.08] bg-white/[0.04] pl-9 pr-9 text-sm text-white outline-none transition placeholder:text-white/35 hover:border-white/15 focus:border-white/25 focus:bg-white/[0.06]"
+            className="h-9 w-full rounded-full border border-white/10 bg-white/[0.05] pl-9 pr-9 text-sm text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] outline-none transition placeholder:text-white/35 hover:border-white/20 focus:border-white/30 focus:bg-white/[0.08]"
           />
           {loading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted" />}
         </div>
       </form>
 
       {open && query.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-lg border border-white/[0.08] bg-[#14161b] p-1.5 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.7)]">
+        <div className="absolute left-0 right-0 top-full z-50 glass-thick mt-2 max-h-[70vh] overflow-y-auto rounded-2xl p-1.5">
           {error && <p className="px-3 py-4 text-sm text-red-400">{error}</p>}
           {!error && !hasResults && loading && <p className="px-3 py-4 text-sm text-muted">Searching…</p>}
           {!error && !hasResults && !loading && results && (
@@ -117,7 +117,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
                   key={m.id}
                   href={`/movie/${m.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/[0.05]"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-white/[0.07]"
                 >
                   <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded bg-background">
                     {posterUrl(m.poster_path, "w92") ? (
@@ -143,7 +143,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
                   key={p.id}
                   href={`/discover?person=${p.id}&name=${encodeURIComponent(p.name)}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/[0.05]"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-white/[0.07]"
                 >
                   <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-background">
                     {profileUrl(p.profile_path, "w45") ? (
@@ -166,7 +166,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
                   key={l.id}
                   href={`/lists/${l.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-white/[0.05]"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-white/[0.07]"
                 >
                   <ListVideo className="h-4 w-4 text-muted" />
                   <div>

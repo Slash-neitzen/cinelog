@@ -79,7 +79,14 @@ export const moodRecommendationSchema = z.object({
 });
 
 export const aiAssistantSchema = z.object({
-  message: z.string().min(1).max(500),
+  message: z.string().trim().min(1).max(500),
+  context: z
+    .object({
+      movieId: z.number().int().positive().optional(),
+      lastReferenceId: z.number().int().positive().optional(),
+      shownIds: z.array(z.number().int().positive()).max(200).optional(),
+    })
+    .optional(),
 });
 
 export const profileUpdateSchema = z.object({

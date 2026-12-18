@@ -31,11 +31,11 @@ function NavLink({ href, label, icon: Icon, active }: { href: string; label: str
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors",
-        active ? "bg-white/[0.06] font-medium text-white" : "text-white/55 hover:bg-white/[0.03] hover:text-white"
+        "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+        active ? "bg-white/[0.09] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" : "text-white/55 hover:bg-white/[0.05] hover:text-white"
       )}
     >
-      {active && <span aria-hidden className="absolute -left-4 top-1.5 h-6 w-[3px] rounded-r bg-accent" />}
+      {active && <span aria-hidden className="absolute left-0 top-2 h-5 w-[3px] rounded-r bg-accent" />}
       <Icon className={cn("h-[17px] w-[17px]", active ? "text-white" : "text-white/45 group-hover:text-white/80")} strokeWidth={1.8} />
       {label}
     </Link>
@@ -47,7 +47,8 @@ export function Sidebar({ username }: { username: string | null }) {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-white/[0.06] bg-background px-4 pb-5 pt-5 lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 p-3 lg:block">
+      <div className="glass flex h-full flex-col rounded-2xl px-4 pb-4 pt-5">
       <Link href="/" aria-label="CineLog home" className="mb-8 flex h-8 items-center rounded-md px-3">
         <BrandLogo />
       </Link>
@@ -69,7 +70,7 @@ export function Sidebar({ username }: { username: string | null }) {
       {username ? (
         <NavLink href="/settings" label="Settings" icon={Settings} active={pathname.startsWith("/settings")} />
       ) : (
-        <div className="rounded-lg border border-white/[0.07] p-4">
+        <div className="glass-panel rounded-xl p-4">
           <p className="text-sm font-medium text-white">Keep a film diary</p>
           <p className="mt-1 text-[13px] leading-snug text-white/50">Log, rate and save movies to your watchlist.</p>
           <Link href="/signup" className="mt-3 inline-flex h-8 items-center rounded-md bg-white px-3 text-[13px] font-semibold text-black transition hover:bg-white/85">
@@ -77,6 +78,7 @@ export function Sidebar({ username }: { username: string | null }) {
           </Link>
         </div>
       )}
+      </div>
     </aside>
   );
 }

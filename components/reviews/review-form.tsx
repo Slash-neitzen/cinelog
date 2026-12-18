@@ -46,7 +46,7 @@ export function ReviewForm({
   }
 
   return (
-    <form onSubmit={submit} className="mb-6 space-y-3 rounded-lg border border-white/[0.07] bg-surface-card/60 p-4">
+    <form onSubmit={submit} className="mb-6 space-y-3 glass-panel rounded-2xl p-4">
       <RatingStars value={rating} onChange={setRating} size="md" />
       <textarea
         value={body}
@@ -58,7 +58,7 @@ export function ReviewForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-60"
+        className="flex items-center gap-2 glass-accent rounded-full px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         Post Review

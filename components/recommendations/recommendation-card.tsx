@@ -18,7 +18,7 @@ export function RecommendationCard({
 }) {
   const poster = posterUrl(movie.poster_path, "w342");
   return (
-    <div className="flex gap-4 rounded-lg border border-white/[0.07] bg-surface-card/60 p-3">
+    <div className="flex gap-4 glass-panel rounded-2xl p-3">
       <Link href={`/movie/${movie.id}`} className="relative h-32 w-20 shrink-0 overflow-hidden rounded-lg bg-background sm:h-40 sm:w-28">
         {poster ? (
           <Image src={poster} alt={movie.title} fill className="object-cover" sizes="120px" />

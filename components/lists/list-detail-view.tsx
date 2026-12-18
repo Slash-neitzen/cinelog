@@ -94,7 +94,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
       {isOwner && (
         <div className="mb-6">
           {showSearch ? (
-            <div className="rounded-xl border border-surface-border bg-surface-card p-4">
+            <div className="glass-panel rounded-2xl p-4">
               <div className="mb-3 flex items-center justify-between">
                 <div className="relative flex-1">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -153,7 +153,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
           ) : (
             <button
               onClick={() => setShowSearch(true)}
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-dim"
+              className="glass-accent rounded-full px-4 py-2.5 text-sm font-semibold text-white"
             >
               + Add Movies
             </button>

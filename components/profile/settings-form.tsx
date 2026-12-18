@@ -48,7 +48,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
           id="profile-full-name"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="w-full rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
         />
       </div>
       <div>
@@ -59,13 +59,13 @@ export function SettingsForm({ profile }: { profile: Profile }) {
           onChange={(e) => setBio(e.target.value)}
           rows={4}
           placeholder="Tell other members about yourself..."
-          className="w-full resize-none rounded-lg border border-surface-border bg-surface-card px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
+          className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
         />
       </div>
       <button
         type="submit"
         disabled={submitting}
-        className="flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-dim disabled:opacity-60"
+        className="flex items-center gap-2 glass-accent rounded-full px-5 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         Save changes

@@ -39,7 +39,7 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/50 backdrop-blur-[6px]"
             onClick={onClose}
           />
           <motion.div
@@ -49,7 +49,7 @@ export function Modal({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-surface-border bg-surface-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-card sm:rounded-2xl"
+            className="relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto glass-thick rounded-t-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 sm:rounded-3xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-white">{title}</h2>

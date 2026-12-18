@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/navigation/sidebar";
 import { MobileBottomNav } from "@/components/navigation/mobile-bottom-nav";
 import { Topbar } from "@/components/navigation/topbar";
 import { AppChrome } from "@/components/navigation/app-chrome";
+import { FloatingAssistant } from "@/components/recommendations/floating-assistant";
 import { getSession } from "@/lib/auth/session";
 
 // Text face and a display face for headings. Self-hosted by Next, no layout shift.
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             sidebar={<Sidebar username={username} />}
             topbar={<Topbar profile={session?.profile ?? null} />}
             bottomNav={<MobileBottomNav username={username} />}
+            assistant={<FloatingAssistant isAuthenticated={Boolean(session)} />}
           >
             {children}
           </AppChrome>

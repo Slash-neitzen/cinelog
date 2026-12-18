@@ -53,15 +53,25 @@ export async function tmdbFetch<T>(
     }
   }
 
-  let res: Response;
-  try {
-    res = await fetch(url.toString(), {
-      headers: getAuthHeaders(),
-      next: { revalidate: revalidateSeconds },
-    });
-  } catch (err) {
+  // Connections to TMDB occasionally drop; retry those (and 5xx replies) twice before giving up.
+  let res: Response | null = null;
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 250 * attempt));
+    try {
+      res = await fetch(url.toString(), {
+        headers: getAuthHeaders(),
+        next: { revalidate: revalidateSeconds },
+      });
+      if (res.status < 500) break;
+    } catch (err) {
+      lastError = err;
+      res = null;
+    }
+  }
+  if (!res) {
     throw new TMDBError(
-      `Network error contacting TMDB: ${(err as Error).message}`,
+      `Network error contacting TMDB: ${(lastError as Error)?.message ?? "no response"}`,
       502
     );
   }

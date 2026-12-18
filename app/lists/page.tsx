@@ -44,7 +44,7 @@ export default async function ListsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">Lists</h1>
         {session && (
-          <Link href="/lists/new" className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dim">
+          <Link href="/lists/new" className="flex items-center gap-2 glass-accent rounded-full px-4 py-2 text-sm font-semibold text-white">
             <Plus className="h-4 w-4" /> New list
           </Link>
         )}
@@ -65,7 +65,7 @@ export default async function ListsPage() {
               title="You haven't made any lists yet"
               description="Group movies around a theme -- favorites, directors, moods, anything."
               action={
-                <Link href="/lists/new" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dim">
+                <Link href="/lists/new" className="glass-accent rounded-full px-4 py-2 text-sm font-semibold text-white">
                   Create your first list
                 </Link>
               }

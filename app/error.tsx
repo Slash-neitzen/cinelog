@@ -17,10 +17,10 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         We couldn&apos;t load this page. Please try again in a moment.
       </p>
       <div className="mt-6 flex items-center gap-3">
-        <button onClick={reset} className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-dim">
+        <button onClick={reset} className="glass-accent rounded-full px-5 py-2.5 text-sm font-semibold text-white">
           Try again
         </button>
-        <Link href="/" className="rounded-lg border border-surface-border px-5 py-2.5 text-sm font-semibold text-white hover:bg-surface-card">
+        <Link href="/" className="glass glass-interactive rounded-full px-5 py-2.5 text-sm font-semibold text-white">
           Go home
         </Link>
       </div>
