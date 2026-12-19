@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils/cn";
 
 const MENU_WIDTH = 520;
 
-/** Chart and list tabs under the search bar. Scrolls sideways on phones; each tab opens a glass menu. */
+/** Chart and list tabs under the search bar. Every tab is visible from tablet up (the row wraps);
+ *  phones scroll it sideways. Each tab opens a glass menu. */
 export function BrowseBar() {
   const groups = useMemo(() => browseMenu(), []);
   const pathname = usePathname();
@@ -91,7 +92,13 @@ export function BrowseBar() {
     <>
       <div
         ref={barRef}
-        className="flex gap-1 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] sm:px-6 lg:px-10 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          // Phones: one scrolling line with soft edges instead of words cut off mid-tab.
+          "[mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)]",
+          // Tablet and up: wrap so the whole row is always on screen.
+          "sm:flex-wrap sm:gap-y-2 sm:overflow-visible sm:px-6 sm:[mask-image:none] lg:px-10",
+        )}
       >
         <Link
           href="/browse"
@@ -188,6 +195,6 @@ export function BrowseBar() {
 }
 
 const tabClass =
-  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-transparent px-3 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.06] hover:text-white";
+  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-white/[0.07] bg-white/[0.035] px-3 text-[13px] font-medium text-white/85 transition hover:border-white/15 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 const activeClass =
-  "border-white/10 bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]";
+  "border-white/20 bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]";
