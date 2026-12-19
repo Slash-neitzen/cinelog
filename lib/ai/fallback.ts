@@ -30,17 +30,19 @@ const GENRE_WORDS: Record<string, string> = {
   western: "Western",
 };
 
-const MOOD_WORDS = [
-  "happy",
-  "sad",
-  "excited",
-  "relaxed",
-  "thoughtful",
-  "scary",
-  "romantic",
-  "mind-bending",
-  "mind bending",
+/** Mood words and the genres they point to when no genre is named. */
+const MOODS: { words: string[]; mood: string; genres: string[] }[] = [
+  { words: ["sad", "cry", "tearjerker", "tear-jerker", "heartbreaking", "emotional"], mood: "sad", genres: ["Drama"] },
+  { words: ["happy", "feel-good", "feel good", "uplifting", "cheerful", "wholesome"], mood: "happy", genres: ["Comedy"] },
+  { words: ["relaxed", "relaxing", "chill", "cozy", "cosy", "light"], mood: "relaxed", genres: ["Comedy", "Family"] },
+  { words: ["excited", "exciting", "thrilling", "adrenaline", "edge of my seat"], mood: "excited", genres: ["Action"] },
+  { words: ["thoughtful", "deep", "philosophical", "makes me think"], mood: "thoughtful", genres: ["Drama"] },
+  { words: ["scary", "spooky", "creepy", "terrifying"], mood: "scary", genres: ["Horror"] },
+  { words: ["mind-bending", "mind bending", "trippy", "twisty"], mood: "mind-bending", genres: ["Science Fiction", "Mystery"] },
 ];
+
+/** Whole-word match, so "war" doesn't match "award" and "action" doesn't match "satisfaction". */
+const hasWord = (text: string, word: string) => new RegExp(`(^|[^a-z])${word.replace(/[-]/g, "[- ]?")}($|[^a-z])`).test(text);
 
 /**
  * Rule-based intent parser and ranker used when no AI provider is
@@ -55,11 +57,13 @@ export class FallbackProvider implements AIProvider {
     const lower = query.toLowerCase();
 
     const genreNames = Object.entries(GENRE_WORDS)
-      .filter(([word]) => lower.includes(word))
+      .filter(([word]) => hasWord(lower, word))
       .map(([, genre]) => genre)
       .filter((v, i, arr) => arr.indexOf(v) === i);
 
-    const mood = MOOD_WORDS.find((m) => lower.includes(m)) ?? null;
+    const moodEntry = MOODS.find((m) => m.words.some((w) => hasWord(lower, w)));
+    const mood = moodEntry?.mood ?? null;
+    if (moodEntry && genreNames.length === 0) genreNames.push(...moodEntry.genres);
 
     const referenceTitles: string[] = [];
     // "movies like X", "similar to X", "if I liked X", "same vibe as X", "in the style of X".
@@ -69,7 +73,9 @@ export class FallbackProvider implements AIProvider {
     );
     if (refMatch?.[1] && !/^(that|this|it|those|these|them)( (movie|film|one|show)s?)?$/i.test(refMatch[1].trim())) referenceTitles.push(refMatch[1].trim());
 
-    const decadeMatch = lower.match(/(19|20)(\d)0s/);
+    // "1990s", or the short forms "the 80s", "'90s", "00s".
+    const shortDecade = lower.match(/(?:^|[\s'’])([0-9])0s\b/);
+    const decadeMatch = lower.match(/(19|20)(\d)0s/) ?? (shortDecade ? (["", Number(shortDecade[1]) >= 3 ? "19" : "20", shortDecade[1]] as unknown as RegExpMatchArray) : null);
     let yearFrom: number | null = null;
     let yearTo: number | null = null;
     if (decadeMatch) {
@@ -82,6 +88,12 @@ export class FallbackProvider implements AIProvider {
       const y = Number(yearMatch[0]);
       yearFrom = y;
       yearTo = y;
+    }
+
+    // "new", "recent", "latest": the last couple of years.
+    if (!yearFrom && /\b(new|newer|recent|latest|this year|just released)\b/.test(lower)) {
+      yearFrom = new Date().getFullYear() - 1;
+      yearTo = new Date().getFullYear();
     }
 
     const minRating = /highly rated|critically acclaimed|best/.test(lower) ? 7.5 : null;
@@ -99,7 +111,7 @@ export class FallbackProvider implements AIProvider {
       hindi: "hi",
       italian: "it",
     };
-    const language = Object.entries(languageMap).find(([word]) => lower.includes(word))?.[1] ?? null;
+    const language = Object.entries(languageMap).find(([word]) => hasWord(lower, word))?.[1] ?? null;
 
     return {
       referenceTitles,

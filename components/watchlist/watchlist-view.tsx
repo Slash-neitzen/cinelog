@@ -69,7 +69,7 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
       toast("Removed from watchlist", "success");
     } catch {
       setEntries(prev);
-      toast("Couldn't remove movie", "error");
+      toast("Couldn't remove film", "error");
     }
   }
 
@@ -95,10 +95,10 @@ export function WatchlistView({ initialEntries }: { initialEntries: WatchlistEnt
         <EmptyState
           icon={Bookmark}
           title="Your watchlist is empty"
-          description="Browse movies and tap the bookmark icon to save them here."
+          description="Browse films and tap the bookmark icon to save them here."
           action={
             <Link href="/discover" className="glass-accent rounded-full px-4 py-2 text-sm font-semibold text-white">
-              Discover movies
+              Discover films
             </Link>
           }
         />

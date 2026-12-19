@@ -189,7 +189,7 @@ export default function OnboardingPage() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a movie..."
+          placeholder="Search for a film…"
           className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
         />
         {movieResults.length > 0 && (

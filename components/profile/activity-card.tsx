@@ -7,7 +7,9 @@ import { timeAgo } from "@/lib/utils/format";
 import type { ActivityEvent } from "@/lib/social/activity";
 
 const ICONS = { watched: Star, reviewed: MessageSquare, watchlist_add: Bookmark };
-const VERBS = { watched: "watched", reviewed: "reviewed", watchlist_add: "added to their watchlist" };
+const VERBS = { watched: "watched", reviewed: "reviewed", watchlist_add: "added" };
+/** Words after the film title, e.g. "added Heat to their watchlist". */
+const AFTER: Partial<Record<keyof typeof VERBS, string>> = { watchlist_add: "to their watchlist" };
 
 export function ActivityCard({ event }: { event: ActivityEvent }) {
   const Icon = ICONS[event.type];
@@ -25,6 +27,7 @@ export function ActivityCard({ event }: { event: ActivityEvent }) {
           <Link href={`/movie/${event.movie.id}`} className="font-semibold hover:text-white/75">
             {event.movie.title}
           </Link>
+          {AFTER[event.type] && <span className="text-muted"> {AFTER[event.type]}</span>}
         </p>
         {event.type === "watched" && event.rating && (
           <div className="mt-1 flex items-center gap-1 text-xs text-amber-400">
@@ -33,7 +36,7 @@ export function ActivityCard({ event }: { event: ActivityEvent }) {
         )}
         {event.reviewExcerpt && <p className="mt-1.5 line-clamp-2 text-sm text-muted">&ldquo;{event.reviewExcerpt}&rdquo;</p>}
         <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-          <Icon className="h-3 w-3" /> {timeAgo(event.createdAt)}
+          <Icon className="h-3 w-3" /> <span suppressHydrationWarning>{timeAgo(event.createdAt)}</span>
         </p>
       </div>
       {poster && (

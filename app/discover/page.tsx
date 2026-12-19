@@ -39,7 +39,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Rec
   const tab = TABS.some((t) => t.key === searchParams.type) ? searchParams.type! : "movies";
   const q = (searchParams.q ?? "").trim();
   const personName = searchParams.person ? searchParams.name ?? "this person" : null;
-  const heading = q ? `Results for “${q}”` : personName ? `Movies with ${personName}` : "Discover";
+  const heading = q ? `Results for “${q}”` : personName ? `Films with ${personName}` : "Discover";
   const session = await getSession().catch(() => null);
   const supabase = createClient();
   const watchlistIds = session ? await getUserWatchlistIds(supabase, session.userId) : new Set<number>();
@@ -58,7 +58,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Rec
             enterKeyHint="search"
             defaultValue={q}
             key={q}
-            placeholder={tab === "people" ? "Search actors and directors" : tab === "tv" ? "Search TV shows" : "Search movies by title"}
+            placeholder={tab === "people" ? "Search actors and directors" : tab === "tv" ? "Search TV shows" : "Search films by title"}
             aria-label="Search"
             autoComplete="off"
             className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"

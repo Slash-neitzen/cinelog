@@ -47,7 +47,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       movies: movies.results.slice(0, 8),
-      people: people.results.slice(0, 5),
+      // Several people can share a name; keep the best-known one of each (TMDB returns them most popular first).
+      people: people.results.filter((p, i, all) => all.findIndex((q) => q.name === p.name) === i).slice(0, 5),
       lists,
     });
   } catch (err) {

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { listCreateSchema } from "@/lib/validation";
-import { handleRouteError, unauthorized, zodError } from "@/lib/api/respond";
+import { handleRouteError, jsonError, unauthorized, zodError } from "@/lib/api/respond";
 
 export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -48,8 +48,10 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       .eq("id", params.id)
       .eq("user_id", user.id)
       .select()
-      .single();
+      .maybeSingle();
     if (error) throw error;
+    // Not found, or someone else's list (row-level security hides it either way).
+    if (!data) return jsonError("List not found", 404);
 
     return NextResponse.json({ list: data });
   } catch (err) {
@@ -65,8 +67,9 @@ export async function DELETE(_request: NextRequest, { params }: { params: { id: 
     } = await supabase.auth.getUser();
     if (!user) return unauthorized();
 
-    const { error } = await supabase.from("lists").delete().eq("id", params.id).eq("user_id", user.id);
+    const { data, error } = await supabase.from("lists").delete().eq("id", params.id).eq("user_id", user.id).select("id");
     if (error) throw error;
+    if (!data?.length) return jsonError("List not found", 404);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err);

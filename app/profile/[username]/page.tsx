@@ -81,7 +81,7 @@ export default async function ProfilePage({
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
-          ["Movies watched", watchedCount ?? 0],
+          ["Films watched", watchedCount ?? 0],
           ["Reviews", reviewCount ?? 0],
           ["Lists", listCount ?? 0],
           ["Followers", followerCount ?? 0],
@@ -183,7 +183,7 @@ async function FavoritesTab({ userId }: { userId: string }) {
         </div>
       )}
       {movies.length === 0 ? (
-        <EmptyState icon={Heart} title="No favorite movies yet" />
+        <EmptyState icon={Heart} title="No favourite films yet" />
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {movies.map((m: any) => (
@@ -233,7 +233,7 @@ async function StatsTab({ userId }: { userId: string }) {
   const profile = await computeTasteProfile(supabase, userId);
 
   if (profile.ratingCount === 0) {
-    return <EmptyState icon={Star} title="Rate some movies to see your taste profile" />;
+    return <EmptyState icon={Star} title="Rate some films to see your taste profile" />;
   }
 
   return (

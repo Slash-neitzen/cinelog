@@ -27,5 +27,8 @@ export async function handleRouteError(err: unknown) {
     if (err.status === 429) return jsonError("Movie data is busy right now. Please try again in a moment.", 503);
     return jsonError("Movie data is temporarily unavailable. Please try again shortly.", 502);
   }
+  // Postgres: a malformed id (22P02 invalid text, e.g. "not-a-uuid") means nothing by that id exists.
+  const code = (err as { code?: string } | null)?.code;
+  if (code === "22P02") return jsonError("Not found", 404);
   return jsonError("Something went wrong. Please try again.", 500);
 }

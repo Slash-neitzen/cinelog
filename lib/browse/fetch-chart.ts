@@ -44,6 +44,8 @@ export async function fetchChartPage(chart: Chart, page: number): Promise<ChartP
     Array.from({ length: Math.max(0, lastTmdb - firstTmdb + 1) }, (_, i) => fetchPage(firstTmdb + i).catch(() => null))
   );
   const first = responses.find(Boolean);
+  // TMDB unreachable: fail loudly so the error page (which isn't cached) shows, not a cached empty chart.
+  if (!first && responses.length) throw new Error("TMDB didn't respond");
   const total = Math.min(chart.limit, first?.total_results ?? 0);
 
   // De-duplicate across TMDB pages (results can shift slightly between requests).

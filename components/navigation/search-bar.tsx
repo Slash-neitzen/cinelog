@@ -102,7 +102,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
       </form>
 
       {open && query.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-full z-50 glass-thick mt-2 max-h-[70vh] overflow-y-auto rounded-2xl p-1.5">
+        <div className="absolute left-0 right-0 top-full z-50 glass-thick glass-solid mt-2 max-h-[70vh] overflow-y-auto rounded-2xl p-1.5">
           {error && <p className="px-3 py-4 text-sm text-red-400">{error}</p>}
           {!error && !hasResults && loading && <p className="px-3 py-4 text-sm text-muted">Searching…</p>}
           {!error && !hasResults && !loading && results && (

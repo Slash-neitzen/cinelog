@@ -63,7 +63,7 @@ export default async function ListsPage() {
             <EmptyState
               icon={ListVideo}
               title="You haven't made any lists yet"
-              description="Group movies around a theme -- favorites, directors, moods, anything."
+              description="Group films around a theme: favourites, directors, moods, anything."
               action={
                 <Link href="/lists/new" className="glass-accent rounded-full px-4 py-2 text-sm font-semibold text-white">
                   Create your first list

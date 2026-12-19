@@ -41,7 +41,7 @@ export default async function WatchlistPage() {
   return (
     <div>
       <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">Watchlist</h1>
-      <p className="mt-1 text-sm text-muted">{entries.length} movie{entries.length === 1 ? "" : "s"}</p>
+      <p className="mt-1 text-sm text-muted">{entries.length} film{entries.length === 1 ? "" : "s"}</p>
       <WatchlistView initialEntries={entries} />
     </div>
   );

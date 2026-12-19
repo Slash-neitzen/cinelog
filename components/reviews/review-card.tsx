@@ -110,7 +110,8 @@ export function ReviewCard({ review, isAuthenticated }: { review: ReviewData; is
                 <Star className="h-3 w-3 fill-current" /> {review.rating.toFixed(1)}
               </span>
             )}
-            <span className="text-xs text-muted-foreground">{timeAgo(review.created_at)}</span>
+            {/* "9 seconds ago" can tick over between the server render and the browser. */}
+            <span suppressHydrationWarning className="text-xs text-muted-foreground">{timeAgo(review.created_at)}</span>
           </div>
           <p className="mt-1.5 whitespace-pre-wrap text-sm text-white/90">{review.body}</p>
           <div className="mt-3 flex items-center gap-4">

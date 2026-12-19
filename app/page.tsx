@@ -63,7 +63,7 @@ export default async function HomePage() {
     if (topMovie) {
       const movieTitle = Array.isArray(topMovie.movies) ? (topMovie.movies[0] as any)?.title : (topMovie.movies as any)?.title;
       const similar = await getSimilarAndRecommended(topMovie.movie_id);
-      becauseYouWatched = { title: movieTitle ?? "that movie", movies: similar.slice(0, 12) };
+      becauseYouWatched = { title: movieTitle ?? "that film", movies: similar.slice(0, 12) };
     }
   } else {
     // Well-rated films with a modest audience: enough votes to trust the score, no

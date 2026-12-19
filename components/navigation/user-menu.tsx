@@ -34,7 +34,7 @@ export function UserMenu({ username, avatarUrl, fullName }: { username: string; 
         <UserAvatar src={avatarUrl} name={fullName || username} size="sm" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 glass-thick mt-2 w-56 rounded-2xl p-1.5">
+        <div className="absolute right-0 top-full z-50 glass-thick glass-solid mt-2 w-56 rounded-2xl p-1.5">
           <div className="mb-1 border-b border-white/[0.06] px-3 pb-2.5 pt-1.5">
             <p className="truncate text-sm font-medium text-white">{fullName || username}</p>
             <p className="truncate text-xs text-white/45">@{username}</p>

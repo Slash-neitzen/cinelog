@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ListDetailView, type ListMovie } from "@/components/lists/list-detail-view";
 import { UserAvatar } from "@/components/profile/user-avatar";
 import Link from "next/link";
+import { ListOwnerActions } from "@/components/lists/list-owner-actions";
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   // Row-level security hides other people's private lists, so they fall back to a neutral title.
@@ -40,7 +41,7 @@ export default async function ListDetailPage({ params }: { params: { id: string 
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="mb-2 flex items-center gap-2">
             <h1 className="text-[28px] font-semibold leading-tight text-white sm:text-[32px]">{list.name}</h1>
@@ -56,6 +57,9 @@ export default async function ListDetailPage({ params }: { params: { id: string 
             <span className="text-sm text-muted hover:text-white">by @{list.profiles?.username}</span>
           </Link>
         </div>
+        {isOwner && (
+          <ListOwnerActions listId={list.id} name={list.name} description={list.description ?? ""} visibility={list.visibility} />
+        )}
       </div>
 
       <ListDetailView listId={list.id} initialItems={items} isOwner={isOwner} />

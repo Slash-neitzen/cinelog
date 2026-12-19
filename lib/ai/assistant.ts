@@ -6,6 +6,7 @@ import type { ParsedIntent, RankableCandidate } from "./types";
 import { discoverMovies } from "@/lib/tmdb/discover";
 import { getGenres } from "@/lib/tmdb/movies";
 import type { TMDBMovieSummary } from "@/types/tmdb";
+import { LANGUAGES } from "@/lib/browse/charts";
 
 export interface AssistantContext {
   /** The film open on screen, for "more like this". */
@@ -43,6 +44,11 @@ const EMPTY_INTENT = (query: string): ParsedIntent => ({
 });
 
 const THIS_FILM = /\b(this|that|the same) (movie|film|one)\b|\bmore like (this|that|it)\b|\blike (this|it)\b/i;
+/** Greetings and filler that happen to be film titles ("Hello", "Help!"); never treat these as a title. */
+const NOT_A_TITLE = /^(hi|hey|hello|hiya|yo|thanks|thank you|thx|ok|okay|yes|no|help|please|test|recommend|recommend me something|anything|something|what should i watch|surprise me|good morning|good night)[!?.]*$/i;
+/** A year or decade the person asked for ("from the 90s", "after 2010"), as opposed to a year in a title ("The Matrix 1999"). */
+const ERA = /\b\d0s\b|\b(from|in|during|after|before|since|between|released|made in|older|newer|recent)\b/i;
+
 const MORE = /^(show |give |find )?(me )?(some |a few )?(more|others|another|different ones|next)\b|\bmore (please|like (that|those|them))\b/i;
 
 /**
@@ -88,7 +94,7 @@ export async function runMovieAssistant(
   if (!referenceId && context.lastReferenceId && MORE.test(query.trim())) referenceId = context.lastReferenceId;
   // A short message with no genre or mood words may just be a title: "Parasite", "the matrix 1999".
   const words = query.trim().split(/\s+/).length;
-  if (!referenceId && intent.referenceTitles.length === 0 && intent.genreNames.length === 0 && !intent.mood && words <= 6) {
+  if (!referenceId && intent.referenceTitles.length === 0 && intent.genreNames.length === 0 && !intent.mood && words <= 6 && !NOT_A_TITLE.test(query.trim())) {
     const match = await resolveMovieTitle(query.trim().replace(/[?.!]+$/, ""), true);
     if (match) {
       referenceId = match.id;
@@ -98,7 +104,9 @@ export async function runMovieAssistant(
 
   // 2a. Similar-film request.
   if (referenceId) {
-    const similar = await findSimilarMovies(referenceId, exclude, 24);
+    // "The Matrix 1999" names a film; "like The Matrix but from the 2000s" asks for an era.
+    if (!ERA.test(query)) intent.yearFrom = intent.yearTo = null;
+    const similar = await findSimilarMovies(referenceId, exclude, 24, { yearFrom: intent.yearFrom, yearTo: intent.yearTo });
     if (similar && similar.movies.length) {
       let picks = similar.movies.filter(
         (m) =>
@@ -142,21 +150,29 @@ export async function runMovieAssistant(
     .filter((id): id is number => Boolean(id));
 
   const candidateMap = new Map<number, TMDBMovieSummary>();
-  const discovered = await discoverMovies({
+  const sixMonthsAgo = new Date(Date.now() - 182 * 86_400_000).toISOString().slice(0, 10);
+  // Nothing to go on: the most loved films of all time, not whatever is new this week.
+  const discovered = !understood(intent)
+    ? await discoverMovies({ sortBy: "vote_average.desc", voteCountGte: 10000, minRuntime: 60, page: shown.size ? 2 : 1 }).catch(() => null)
+    : await discoverMovies({
+    // Brand-new films have inflated early scores; leave them out unless the person asked for recent films.
+    releaseDateLte: intent.yearFrom || intent.yearTo ? undefined : sixMonthsAgo,
     genreIds: genreIds.length ? genreIds : undefined,
     yearFrom: intent.yearFrom ?? undefined,
     yearTo: intent.yearTo ?? undefined,
     minRating: intent.minRating ?? undefined,
     maxRuntime: intent.maxRuntime ?? undefined,
     language: intent.language ?? undefined,
-    voteCountGte: intent.language ? 50 : 300,
+    // Enough ratings that the score means something, and feature-length only (no shorts or music videos).
+    voteCountGte: intent.language ? 100 : intent.yearTo && intent.yearTo < 1960 ? 150 : 1000,
+    minRuntime: intent.maxRuntime && intent.maxRuntime < 60 ? undefined : 60,
     sortBy: "vote_average.desc",
     page: shown.size ? 2 : 1,
   }).catch(() => null);
   for (const m of discovered?.results ?? []) if (!exclude.has(m.id)) candidateMap.set(m.id, m);
 
   if (candidateMap.size === 0) {
-    const general = await discoverMovies({ sortBy: "popularity.desc", voteCountGte: 300 }).catch(() => null);
+    const general = await discoverMovies({ sortBy: "vote_average.desc", voteCountGte: 5000, minRuntime: 60 }).catch(() => null);
     for (const m of general?.results ?? []) if (!exclude.has(m.id)) candidateMap.set(m.id, m);
   }
 
@@ -172,7 +188,7 @@ export async function runMovieAssistant(
     .filter((m): m is TMDBMovieSummary & { reason: string } => Boolean(m));
 
   return {
-    reply: describeReply(movies.length, intent, unverifiedReferences),
+    reply: describeReply(movies.length, intent, unverifiedReferences, understood(intent)),
     movies,
     usedAI,
     resolvedReferences,
@@ -192,10 +208,28 @@ function toCandidates(movies: TMDBMovieSummary[], genres: { id: number; name: st
   }));
 }
 
-function describeReply(count: number, intent: ParsedIntent, unverified: string[]): string {
+/** Whether anything in the message narrowed the search. */
+function understood(intent: ParsedIntent) {
+  return Boolean(intent.genreNames.length || intent.mood || intent.yearFrom || intent.yearTo || intent.minRating || intent.maxRuntime || intent.language);
+}
+
+function describeReply(count: number, intent: ParsedIntent, unverified: string[], gotIt: boolean): string {
   if (count === 0) return "I couldn't find films for that. Try naming a film you liked, or a genre and a decade.";
+  if (!gotIt && !unverified.length) return "I'm not sure what you're after, so here are some of the most loved films. Try naming a film you liked, or a genre, mood or decade.";
   const missing = unverified.length ? `I couldn't find "${unverified[0]}", so here are picks from the rest of your request:` : null;
   if (missing) return missing;
-  const bits = [intent.genreNames.slice(0, 2).join(" and ").toLowerCase(), intent.yearFrom ? (intent.yearTo && intent.yearTo !== intent.yearFrom ? `from the ${intent.yearFrom}s` : `from ${intent.yearFrom}`) : ""].filter(Boolean);
-  return bits.length ? `Here are some well-rated ${bits.join(" ")} picks:` : "Here are some picks for that:";
+  const language = intent.language && LANGUAGES[intent.language] ? `${LANGUAGES[intent.language]}-language ` : "";
+  const genre = language + intent.genreNames.slice(0, 2).join(" and ").toLowerCase();
+  const era = eraText(intent.yearFrom, intent.yearTo);
+  if (!genre && !era) return "Here are some picks for that:";
+  return `Here are some well-rated ${genre ? genre.trim() + " " : ""}picks${era ? " " + era : ""}:`;
+}
+
+function eraText(from: number | null, to: number | null): string {
+  if (!from && !to) return "";
+  if (from && to && from === to) return `from ${from}`;
+  if (from && to && from % 10 === 0 && to === from + 9) return `from the ${from}s`;
+  if (from && to && to >= new Date().getFullYear() && to - from <= 2) return "from the last couple of years";
+  if (from && to) return `from ${from} to ${to}`;
+  return from ? `since ${from}` : `up to ${to}`;
 }

@@ -42,7 +42,7 @@ export default function NewListPage() {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Best Sci-Fi Movies"
+            placeholder="Best sci-fi films"
             className="w-full rounded-xl border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] px-3 py-2.5 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
           />
         </div>

@@ -57,7 +57,7 @@ export default async function ActivityPage() {
             ))}
           </div>
         ) : (
-          <EmptyState icon={Users} title="No activity yet" description="Log or rate a movie to see it appear here." />
+          <EmptyState icon={Users} title="No activity yet" description="Log or rate a film to see it appear here." />
         )}
       </section>
     </div>

@@ -52,7 +52,7 @@ export function ReviewForm({
         value={body}
         onChange={(e) => setBody(e.target.value)}
         rows={3}
-        placeholder="Share your thoughts on this movie..."
+        placeholder="Share your thoughts on this film…"
         className="w-full resize-none rounded-lg border border-surface-border bg-background px-3 py-2 text-sm text-white outline-none placeholder:text-muted-foreground focus:border-accent"
       />
       <button

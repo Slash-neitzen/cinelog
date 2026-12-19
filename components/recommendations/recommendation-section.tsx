@@ -48,7 +48,7 @@ export function RecommendationSection({ mode, isAuthenticated }: { mode: Recomme
     <div>
       {note && <p className="mb-4 rounded-md border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-sm text-white/70">{note}</p>}
       {!results || results.length === 0 ? (
-        <EmptyState icon={Popcorn} title="No recommendations yet" description="Rate a few movies to help CineLog learn your taste." />
+        <EmptyState icon={Popcorn} title="No recommendations yet" description="Rate a few films to help CineLog learn your taste." />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {results.map((r) => (

@@ -62,7 +62,9 @@ interface Signals {
 export async function findSimilarMovies(
   referenceId: number,
   excludeIds: Set<number> = new Set(),
-  limit = 8
+  limit = 8,
+  /** Only films from these years, e.g. "like Interstellar but from the 1990s". */
+  range: { yearFrom?: number | null; yearTo?: number | null } = {}
 ): Promise<{ reference: TMDBMovieDetails; movies: SimilarPick[] } | null> {
   const reference = await getMovieDetails(referenceId).catch(() => null);
   if (!reference) return null;
@@ -70,18 +72,24 @@ export async function findSimilarMovies(
   const genres = await getGenres().catch(() => []);
   const genreName = (id: number) => genres.find((g) => g.id === id)?.name;
   const refGenreIds = reference.genres.map((g) => g.id);
-  const mainGenres = refGenreIds.slice(0, 2);
+  // Prefer the specific genres (science fiction, horror, animation) over broad ones (drama, adventure, action).
+  const BROAD = [18, 12, 28, 35, 53, 10751];
+  const mainGenres = [...refGenreIds.filter((id) => !BROAD.includes(id)), ...refGenreIds.filter((id) => BROAD.includes(id))].slice(0, 2);
   const keywordIds = reference.keywords?.keywords.slice(0, 8).map((k) => k.id) ?? [];
   const director = reference.credits?.crew.find((c) => c.job === "Director");
 
+  const years = { yearFrom: range.yearFrom ?? undefined, yearTo: range.yearTo ?? undefined };
+  const hasRange = Boolean(years.yearFrom || years.yearTo);
   const themedPage = (page: number) =>
     keywordIds.length
-      ? discoverMovies({ keywordIds, matchAnyKeyword: true, genreIds: mainGenres, voteCountGte: 200, sortBy: "vote_average.desc", page }).catch(() => null)
+      ? discoverMovies({ keywordIds, matchAnyKeyword: true, genreIds: mainGenres, voteCountGte: hasRange ? 80 : 200, sortBy: "vote_average.desc", page, ...years }).catch(() => null)
       : null;
-  const [themed, themed2, byDirector] = await Promise.all([
+  const [themed, themed2, byDirector, inRange] = await Promise.all([
     themedPage(1),
     themedPage(2),
-    director ? discoverMovies({ withCrew: [director.id], voteCountGte: 150, sortBy: "vote_average.desc" }).catch(() => null) : null,
+    director ? discoverMovies({ withCrew: [director.id], voteCountGte: 150, sortBy: "vote_average.desc", ...years }).catch(() => null) : null,
+    // With a year range, TMDB's own lists rarely have enough from that era: add the best films in the same genres from it.
+    hasRange ? discoverMovies({ genreIds: mainGenres, voteCountGte: 150, sortBy: "vote_average.desc", ...years }).catch(() => null) : null,
   ]);
 
   const pool = new Map<number, { movie: TMDBMovieSummary; signals: Signals }>();
@@ -96,6 +104,7 @@ export async function findSimilarMovies(
   [...(themed?.results ?? []), ...(themed2?.results ?? [])].forEach((m) => add(m, { themed: true }));
   (byDirector?.results ?? []).forEach((m) => director && add(m, { director: director.name }));
   (reference.similar?.results ?? []).forEach((m) => add(m, { similar: true }));
+  (inRange?.results ?? []).forEach((m) => add(m, {}));
 
   const scored: SimilarPick[] = Array.from(pool.values()).map(({ movie, signals }) => {
     const shared = movie.genre_ids.filter((id) => refGenreIds.includes(id));
@@ -106,8 +115,12 @@ export async function findSimilarMovies(
     if (signals.similar) score += signals.liked === undefined && !signals.themed && !signals.director ? -0.5 : 1;
     score += shared.length * 0.9;
     if (shared.length === 0) score -= 2.5;
-    score += ((movie.vote_average ?? 0) - 6.5) * 0.7;
-    if ((movie.vote_count ?? 0) < 150) score -= 3;
+    // A few enthusiastic ratings shouldn't outrank a film thousands have rated: shrink small samples toward average.
+    const votes = movie.vote_count ?? 0;
+    const rating = (votes * (movie.vote_average ?? 0) + 400 * 6.4) / (votes + 400);
+    score += (rating - 6.5) * 1.1;
+    if (votes < 150) score -= 4;
+    else if (votes < Math.min(800, (reference.vote_count ?? 0) * 0.03)) score -= 3;
 
     return { ...movie, score, reason: explain(reference, signals, shared.map(genreName).filter(Boolean) as string[]) };
   });

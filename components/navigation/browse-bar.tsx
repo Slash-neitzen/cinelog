@@ -27,6 +27,11 @@ export function BrowseBar() {
   // Close on navigation.
   useEffect(() => setOpen(null), [pathname]);
 
+  // The menu is rendered at the end of <body>, so move keyboard focus into it when it opens.
+  useEffect(() => {
+    if (open) menuRef.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
@@ -34,7 +39,11 @@ export function BrowseBar() {
       if (!menuRef.current?.contains(t) && !barRef.current?.contains(t))
         setOpen(null);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(null);
+      buttonRef.current?.focus();
+    };
     const onClose = () => setOpen(null);
     // The tab row can scroll sideways (and does when a half-hidden tab is clicked): keep the menu under its tab.
     const onScroll = () => buttonRef.current && place(buttonRef.current);

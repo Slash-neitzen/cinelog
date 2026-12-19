@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Film, WifiOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, Film } from "lucide-react";
 import { MovieCard } from "@/components/movie/movie-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getChart } from "@/lib/browse/charts";
@@ -20,7 +20,9 @@ export default async function ChartPage({ params, searchParams }: { params: { sl
   if (!chart) notFound();
 
   const requested = Math.max(1, Math.floor(Number(searchParams.page) || 1));
-  const page = await fetchChartPage(chart, requested).catch(() => null);
+  // Errors reach error.tsx ("Try again"); unlike an empty chart, an error page isn't cached.
+  const page = await fetchChartPage(chart, requested);
+  if (requested > page.pages) notFound();
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -31,11 +33,7 @@ export default async function ChartPage({ params, searchParams }: { params: { sl
       <p className="mt-2 max-w-2xl text-sm text-white/55">{chart.description}</p>
       {chart.note && <p className="mt-1.5 max-w-2xl text-xs text-white/40">{chart.note}</p>}
 
-      {!page ? (
-        <div className="mt-8">
-          <EmptyState icon={WifiOff} title="Couldn't load this chart" description="TMDB didn't respond. Try again in a moment." />
-        </div>
-      ) : page.movies.length === 0 ? (
+      {page.movies.length === 0 ? (
         <div className="mt-8">
           <EmptyState icon={Film} title="Nothing here yet" description="No films match this chart right now." />
         </div>
@@ -54,7 +52,7 @@ export default async function ChartPage({ params, searchParams }: { params: { sl
               </li>
             ))}
           </ol>
-          {page.pages > 1 && <Pager slug={chart.slug} current={Math.min(requested, page.pages)} pages={page.pages} />}
+          {page.pages > 1 && <Pager slug={chart.slug} current={requested} pages={page.pages} />}
         </>
       )}
     </div>

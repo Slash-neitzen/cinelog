@@ -69,7 +69,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
       toast(`Added ${movie.title}`, "success");
     } catch {
       setItems((prev) => prev.filter((i) => i.id !== movie.id));
-      toast("Couldn't add movie", "error");
+      toast("Couldn't add film", "error");
     }
   }
 
@@ -85,7 +85,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
       if (!res.ok) throw new Error();
     } catch {
       setItems(prev);
-      toast("Couldn't remove movie", "error");
+      toast("Couldn't remove film", "error");
     }
   }
 
@@ -105,7 +105,7 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
                     aria-label="Search movies to add"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search movies to add..."
+                    placeholder="Search films to add…"
                     className="w-full rounded-lg border border-surface-border bg-background py-2 pl-9 pr-3 text-sm text-white outline-none focus:border-accent"
                   />
                 </div>
@@ -155,14 +155,14 @@ export function ListDetailView({ listId, initialItems, isOwner }: { listId: stri
               onClick={() => setShowSearch(true)}
               className="glass-accent rounded-full px-4 py-2.5 text-sm font-semibold text-white"
             >
-              + Add Movies
+              Add films
             </button>
           )}
         </div>
       )}
 
       {items.length === 0 ? (
-        <p className="text-sm text-muted">No movies in this list yet.</p>
+        <p className="text-sm text-muted">No films in this list yet.</p>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {items.map((movie) => (

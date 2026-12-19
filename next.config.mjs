@@ -1,3 +1,9 @@
+import dns from "node:dns";
+
+// Prefer IPv4 when a host has both. On networks with a broken IPv6 route, requests to TMDB
+// (API and images) otherwise stall for 10 seconds before failing.
+dns.setDefaultResultOrder("ipv4first");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
