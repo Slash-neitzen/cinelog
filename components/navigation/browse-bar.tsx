@@ -195,6 +195,7 @@ export function BrowseBar() {
 }
 
 const tabClass =
-  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-white/[0.07] bg-white/[0.035] px-3 text-[13px] font-medium text-white/85 transition hover:border-white/15 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+  // Dark, nearly solid pills: the header behind them is see-through, so bright posters would wash out light text.
+  "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-white/[0.14] bg-[rgba(14,14,18,0.82)] px-3 text-[13px] font-semibold text-white shadow-[0_2px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-white/30 hover:bg-[rgba(34,34,40,0.92)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70";
 const activeClass =
-  "border-white/20 bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]";
+  "border-white bg-white text-neutral-950 hover:border-white hover:bg-white/90";
