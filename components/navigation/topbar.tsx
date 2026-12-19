@@ -3,6 +3,7 @@ import { Bell } from "lucide-react";
 import { SearchBar } from "./search-bar";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { UserMenu } from "./user-menu";
+import { BrowseBar } from "./browse-bar";
 import type { Profile } from "@/types/database";
 
 export function Topbar({ profile }: { profile: Profile | null }) {
@@ -37,6 +38,7 @@ export function Topbar({ profile }: { profile: Profile | null }) {
         )}
       </div>
       </div>
+      <BrowseBar />
     </header>
   );
 }

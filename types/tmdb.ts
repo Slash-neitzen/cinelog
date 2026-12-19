@@ -155,4 +155,10 @@ export interface DiscoverFilters {
   voteCountLte?: number;
   /** Leave out films in any of these genres. */
   withoutGenreIds?: number[];
+  /** Leave out films with any of these keywords. */
+  withoutKeywordIds?: number[];
+  /** Only films released on or after this date (YYYY-MM-DD). */
+  releaseDateGte?: string;
+  /** ISO 3166-1 country the film was produced in, e.g. "KR". */
+  originCountry?: string;
 }

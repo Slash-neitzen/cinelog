@@ -62,6 +62,8 @@ export async function tmdbFetch<T>(
       res = await fetch(url.toString(), {
         headers: getAuthHeaders(),
         next: { revalidate: revalidateSeconds },
+        // A stalled connection otherwise hangs the whole page; give up and retry instead.
+        signal: AbortSignal.timeout(10_000),
       });
       if (res.status < 500) break;
     } catch (err) {
