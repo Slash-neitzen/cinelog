@@ -24,7 +24,9 @@ export function BrowseBar() {
   const barRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  // Folds away while scrolling down the page, comes back on scrolling up or near the top.
+  // Slides up behind the header while scrolling down; back on scrolling up or near the top.
+  // It only moves (transform), never changes size: a height change would shift the page,
+  // the browser would report that as a scroll, and the row would flicker in and out.
   const [hidden, setHidden] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -118,13 +120,13 @@ export function BrowseBar() {
   return (
     <>
       <div
-        className={cn(
-          "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
-          hidden ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
-        )}
         ref={wrapRef}
+        className={cn(
+          "glass sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 !rounded-none !border-x-0 !border-t-0 !shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]",
+          "transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none",
+          hidden ? "pointer-events-none -translate-y-full opacity-0" : "translate-y-0 opacity-100",
+        )}
       >
-      <div className="min-h-0 overflow-hidden">
       <div
         ref={barRef}
         className={cn(
@@ -175,7 +177,6 @@ export function BrowseBar() {
             </button>
           ),
         )}
-      </div>
       </div>
       </div>
 

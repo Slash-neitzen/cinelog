@@ -8,7 +8,8 @@ import type { Profile } from "@/types/database";
 
 export function Topbar({ profile }: { profile: Profile | null }) {
   return (
-    <header className="pt-safe glass sticky top-0 z-30 !rounded-none !border-x-0 !border-t-0 !shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]">
+    <>
+    <header className="pt-safe glass sticky top-0 z-30 !rounded-none !border-x-0 !border-t-0 !shadow-none">
       <div className="flex h-14 items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-10">
       {/* The sidebar shows the logo on large screens. */}
       <Link href="/" aria-label="CineLog home" className="shrink-0 lg:hidden">
@@ -38,7 +39,9 @@ export function Topbar({ profile }: { profile: Profile | null }) {
         )}
       </div>
       </div>
-      <BrowseBar />
     </header>
+    {/* A separate strip, pinned just under the header, so hiding it never changes the page's layout. */}
+    <BrowseBar />
+    </>
   );
 }
