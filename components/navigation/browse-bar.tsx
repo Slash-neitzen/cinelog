@@ -24,6 +24,33 @@ export function BrowseBar() {
   const barRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+  // Folds away while scrolling down the page, comes back on scrolling up or near the top.
+  const [hidden, setHidden] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  // While folded away, its tabs can't be clicked or focused. (React 18 has no `inert` prop.)
+  useEffect(() => {
+    wrapRef.current?.toggleAttribute("inert", hidden);
+  }, [hidden]);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) setHidden(false);
+      else if (y > lastY + 6) {
+        setHidden(true);
+        setOpen(null);
+      } else if (y < lastY - 6) setHidden(false);
+      else return; // tiny movements: keep the current state and the reference point
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Show it again on a new page.
+  useEffect(() => setHidden(false), [pathname]);
 
   // Close on navigation.
   useEffect(() => setOpen(null), [pathname]);
@@ -91,6 +118,14 @@ export function BrowseBar() {
   return (
     <>
       <div
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+          hidden ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+        )}
+        ref={wrapRef}
+      >
+      <div className="min-h-0 overflow-hidden">
+      <div
         ref={barRef}
         className={cn(
           "flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
@@ -140,6 +175,8 @@ export function BrowseBar() {
             </button>
           ),
         )}
+      </div>
+      </div>
       </div>
 
       {/* Rendered into <body>: inside the blurred header, "fixed" would be relative to the header, not the screen. */}
